@@ -1,0 +1,61 @@
+app:
+  name: PM Bot — Proactive Problem Management
+  version: v3.1-local-ml
+  mode: local_offline
+  refresh_minutes: 15
+ml:
+  similarity_threshold: 0.18
+  top_k: 6
+  train_days: 90
+  high_risk_threshold: 0.70
+  prb_min_linked_incidents: 5
+kanban:
+  portal_mode: simulated
+  stages:
+    - key: identified
+      label: IDENTIFIED
+      color: '#0056A3'
+    - key: in_discussion
+      label: IN DISCUSSION
+      color: '#B45309'
+    - key: problem_raised
+      label: PROBLEM RAISED
+      color: '#00AEEF'
+    - key: resolved
+      label: RESOLVED
+      color: '#0B8A4C'
+categories:
+  VPN:
+    keywords: [vpn, anyconnect, split tunnel, mfa, gateway, concentrator, login timeout, disconnect]
+    owner: Network Ops
+  Teams:
+    keywords: [teams, microsoft teams, screen share, audio, freeze, memory, collaboration]
+    owner: Collaboration Support
+  Windows:
+    keywords: [windows, patch, kb, driver, login, logon, gpo, bitlocker]
+    owner: Desktop Support
+  Outlook:
+    keywords: [outlook, email, ost, indexing, search, m365]
+    owner: Messaging Support
+  SAP:
+    keywords: [sap, erp, timeout, transaction, memory load]
+    owner: Application Support
+  Nexthink:
+    keywords: [nexthink, remote action, campaign, workflow, collector]
+    owner: Nexthink Admin
+  Disk:
+    keywords: [disk, io, i/o, storage, bottleneck]
+    owner: Endpoint Engineering
+  Security:
+    keywords: [cve, vulnerability, patch compliance, security, endpoint protection]
+    owner: Security Operations
+integrations:
+  ServiceNow:
+    mode: simulated
+    endpoint: /api/now/table/problem
+  Nexthink:
+    mode: simulated
+    endpoint: /api/v2/nql/query
+  Jira/AzureDevOps/ServiceNow Kanban:
+    mode: configurable_simulated
+    endpoint: Configurable portal URL from Kanban tab

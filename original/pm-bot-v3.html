@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PM Bot — Proactive Problem Management · Cognizant</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue:#0033A0;--blue-dark:#002070;--blue-light:#E8EDF8;--blue-mid:#1A4FBF;
+  --accent:#00AEEF;--accent-dark:#007FBB;
+  --white:#FFFFFF;
+  --g50:#F5F6FA;--g100:#E8EBF3;--g200:#C5CBDE;--g400:#8892B0;--g600:#4A5578;--g800:#1E2645;
+  --success:#0B8A4C;--success-bg:#E6F5ED;
+  --warning:#B45309;--warning-bg:#FEF3CD;
+  --danger:#C0392B;--danger-bg:#FDECEA;
+  --info:#0056A3;--info-bg:#E0EEF9;
+  --purple:#6D28D9;--purple-bg:#EDE9FE;
+  --teal:#0F766E;--teal-bg:#CCFBF1;
+  --r:12px;--shadow:0 2px 12px rgba(0,51,160,.08);--shadow-lg:0 8px 32px rgba(0,51,160,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;font-size:14px;line-height:1.6}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--g200);border-radius:4px}
+button{font-family:'DM Sans',sans-serif}
+
+/* HEADER */
+#header{background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue) 60%,var(--blue-mid) 100%);padding:0 28px;position:sticky;top:0;z-index:200;box-shadow:0 2px 20px rgba(0,0,0,.2)}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;height:58px}
+.logo{display:flex;align-items:center;gap:11px}
+.logo-icon{width:34px;height:34px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;box-shadow:0 2px 8px rgba(0,174,239,.4);flex-shrink:0}
+.logo-text{color:#fff;font-weight:700;font-size:17px;letter-spacing:-.4px}
+.logo-sub{color:rgba(255,255,255,.45);font-size:11px;margin-left:7px}
+.pills{display:flex;gap:7px}
+.pill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:3px 11px;font-size:11px;color:rgba(255,255,255,.88);font-weight:500}
+.pdot{width:7px;height:7px;border-radius:50%;background:#4ADE80;box-shadow:0 0 6px #4ADE80;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.nav{display:flex;border-top:1px solid rgba(255,255,255,.1);overflow-x:auto}
+.nav-btn{background:none;border:none;cursor:pointer;padding:9px 15px;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.5);border-bottom:2px solid transparent;transition:.2s;white-space:nowrap}
+.nav-btn:hover{color:rgba(255,255,255,.85)}
+.nav-btn.active{color:#fff;border-bottom-color:var(--accent)}
+
+/* LAYOUT */
+#app{padding:22px 28px;max-width:1400px;margin:0 auto}
+.tab{display:none}.tab.active{display:block}
+
+/* UTILITIES */
+.card{background:var(--white);border:1px solid var(--g100);border-radius:var(--r);box-shadow:var(--shadow)}
+.badge{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap;letter-spacing:.3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.flex-row{display:flex;align-items:center;gap:8px}
+.flex-col{display:flex;flex-direction:column;gap:8px}
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--g400);margin-bottom:12px}
+.page-title{font-size:18px;font-weight:700;color:var(--g800);letter-spacing:-.3px;margin-bottom:3px}
+.page-sub{font-size:13px;color:var(--g400)}
+
+/* KPI CARDS */
+.kpi-card{background:var(--white);border:1px solid var(--g100);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);margin-bottom:6px}
+.kpi-value{font-size:26px;font-weight:700;color:var(--g800);line-height:1;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.kpi-sub{font-size:11px;color:var(--g400);display:flex;align-items:center;gap:4px}
+.kpi-trend-up{color:var(--danger)}
+.kpi-trend-down{color:var(--success)}
+.kpi-trend-stable{color:var(--g400)}
+.kpi-accent{position:absolute;top:0;left:0;right:0;height:3px}
+
+/* SUMMARY DUAL PANEL */
+.summary-panel{background:var(--white);border:1px solid var(--g100);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.summary-panel-hdr{padding:14px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--g100)}
+.summary-panel-hdr.sn{background:linear-gradient(90deg,var(--info-bg) 0%,#F5F8FF 100%);border-bottom:2px solid var(--info)}
+.summary-panel-hdr.nx{background:linear-gradient(90deg,var(--purple-bg) 0%,#F8F5FF 100%);border-bottom:2px solid var(--purple)}
+.summary-panel-title{font-size:14px;font-weight:700;color:var(--g800)}
+.summary-panel-sub{font-size:11px;color:var(--g600);margin-top:1px}
+.summary-panel-body{padding:18px 20px}
+
+.insight-list{display:flex;flex-direction:column;gap:10px}
+.insight-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--g50);border-radius:8px;border-left:3px solid transparent;transition:.15s}
+.insight-row:hover{background:var(--white);box-shadow:var(--shadow)}
+.insight-row.sn{border-left-color:var(--info)}
+.insight-row.nx{border-left-color:var(--purple)}
+.insight-icon{font-size:18px;flex-shrink:0}
+.insight-content{flex:1;min-width:0}
+.insight-headline{font-size:12.5px;font-weight:700;color:var(--g800);margin-bottom:2px;line-height:1.35}
+.insight-meta{font-size:11px;color:var(--g600);line-height:1.5}
+.insight-meta strong{color:var(--g800)}
+
+/* SPARKLINES */
+.sparkline-wrap{margin-top:10px;height:40px;position:relative}
+.sparkline-wrap svg{width:100%;height:40px;overflow:visible}
+
+/* TOOL HEALTH */
+.tool-health-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.tool-card{background:var(--white);border:1px solid var(--g100);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
+.tool-kpi{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--g100)}
+.tool-kpi-item{text-align:center}
+.tool-kpi-val{font-size:16px;font-weight:700;color:var(--g800)}
+.tool-kpi-lbl{font-size:10px;color:var(--g400)}
+
+/* ISSUES TABLE */
+.issues-table{width:100%;border-collapse:collapse}
+.issues-table thead th{padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--g600);background:var(--g50);border-bottom:2px solid var(--g100);text-align:left;white-space:nowrap}
+.issues-table tbody tr{border-bottom:1px solid var(--g100);transition:.15s}
+.issues-table tbody tr:hover{background:#F8F9FF}
+.issues-table tbody td{padding:12px 14px;font-size:13px;color:var(--g800);vertical-align:middle}
+.issues-table tbody td.quant{font-variant-numeric:tabular-nums;font-weight:600;font-size:12.5px}
+.issues-table tbody td.summary{font-size:12px;color:var(--g600);max-width:280px;line-height:1.45}
+.radio-cell{text-align:center}
+.radio-kanban{width:18px;height:18px;cursor:pointer;accent-color:var(--blue)}
+
+/* CHAT */
+.chat-layout{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+.chat-window{background:var(--white);border:1px solid var(--g100);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.chat-hdr{padding:13px 18px;border-bottom:1px solid var(--g100);display:flex;justify-content:space-between;align-items:center}
+.chat-msgs{height:440px;overflow-y:auto;padding:18px 18px 6px;scroll-behavior:smooth}
+.msg-row{display:flex;gap:9px;margin-bottom:18px;animation:fadeUp .25s ease}
+.msg-row.user{flex-direction:row-reverse}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.av.bot{background:var(--blue);color:#fff}
+.av.user{background:var(--blue-light);color:var(--blue)}
+.bw{max-width:78%;display:flex;flex-direction:column;gap:3px}
+.bw.user{align-items:flex-end}
+.bubble{padding:11px 15px;line-height:1.65;font-size:13px}
+.bubble.bot{background:var(--white);border:1px solid var(--g100);border-radius:2px 11px 11px 11px;color:var(--g800)}
+.bubble.user{background:var(--blue);color:#fff;border-radius:11px 2px 11px 11px}
+.msg-time{font-size:10px;color:var(--g400)}
+.chat-input-area{border-top:1px solid var(--g100);padding:11px 14px}
+.input-row{display:flex;gap:7px;align-items:center}
+#chat-input{flex:1;border:1px solid var(--g200);border-radius:8px;padding:9px 13px;font-size:13px;color:var(--g800);outline:none;background:var(--g50);transition:.2s}
+#chat-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,51,160,.1)}
+.send-btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.send-btn:hover{background:var(--blue-dark)}
+.send-btn:disabled{background:var(--g200);cursor:not-allowed}
+.typing{display:flex;align-items:center;gap:3px;padding:10px 14px;background:var(--white);border:1px solid var(--g100);border-radius:2px 11px 11px 11px;width:52px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:bounce 1.2s infinite ease-in-out}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:scale(0);opacity:.3}40%{transform:scale(1);opacity:1}}
+.rsec{font-weight:700;color:var(--blue);font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin:12px 0 3px}
+.rsec:first-child{margin-top:0}
+.rbullet{display:flex;gap:6px;margin-bottom:3px;align-items:flex-start}
+.rbdot{color:var(--accent);font-weight:700;margin-top:1px;flex-shrink:0}
+
+/* NEXTHINK ALERT CARDS (chat sidebar) */
+.alert-card{background:var(--white);border:1px solid var(--g100);border-radius:9px;padding:11px 13px;margin-bottom:8px;cursor:pointer;transition:.15s;border-left:3px solid var(--purple)}
+.alert-card:hover{background:var(--g50);transform:translateX(2px);box-shadow:var(--shadow)}
+.alert-card.critical{border-left-color:var(--danger)}
+.alert-card.high{border-left-color:var(--warning)}
+.alert-card.medium{border-left-color:var(--info)}
+.alert-hdr{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.alert-icon{font-size:14px}
+.alert-title{font-size:12px;font-weight:700;color:var(--g800);line-height:1.3;flex:1}
+.alert-sev{font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;text-transform:uppercase;letter-spacing:.3px}
+.alert-quant{font-size:10.5px;color:var(--g600);font-variant-numeric:tabular-nums}
+.alert-quant strong{color:var(--g800);font-weight:700}
+
+/* KANBAN */
+.kboard{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kcol-hdr{display:flex;align-items:center;gap:7px;margin-bottom:10px;padding-bottom:10px;border-bottom:2px solid var(--g100)}
+.kcol-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.kcol-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600)}
+.kcol-cnt{margin-left:auto;font-size:11px;color:var(--g400);background:var(--g100);padding:1px 8px;border-radius:12px}
+.kcard{background:var(--white);border:1px solid var(--g100);border-radius:10px;padding:12px 13px;margin-bottom:8px;box-shadow:var(--shadow);transition:.15s}
+.kcard:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.kcard-meta{display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.kcard-date{margin-left:auto;font-size:10px;color:var(--g400)}
+.kcard-title{font-size:12.5px;font-weight:600;color:var(--g800);line-height:1.35;margin-bottom:3px}
+.kcard-impact{font-size:11px;color:var(--g400);margin-bottom:6px}
+.kcard-actions{display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--g100)}
+.kbtn{font-size:11px;font-weight:600;padding:3px 10px;border-radius:6px;border:none;cursor:pointer;transition:.15s}
+.kbtn-sn{background:var(--info-bg);color:var(--info)}.kbtn-sn:hover{background:var(--info);color:#fff}
+.kbtn-move{background:var(--g100);color:var(--g600)}.kbtn-move:hover{background:var(--g200)}
+.add-card-btn{background:transparent;border:1.5px dashed var(--g200);border-radius:8px;padding:7px 11px;font-size:12px;color:var(--g400);cursor:pointer;text-align:left;width:100%;transition:.15s;margin-top:4px}
+.add-card-btn:hover{border-color:var(--blue);color:var(--blue)}
+.action-btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.2s}
+.action-btn:hover{background:var(--blue-dark)}
+.sec-btn{background:var(--g50);color:var(--blue);border:1px solid var(--g200);border-radius:8px;padding:9px 16px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.2s}
+.sec-btn:hover{background:var(--blue-light)}
+
+/* ANALYTICS */
+.log-tbl{width:100%;border-collapse:collapse}
+.log-tbl tr{border-bottom:1px solid var(--g50)}
+.log-tbl td{padding:9px 16px;font-size:12px;vertical-align:middle}
+
+/* INTEGRATIONS */
+.int-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.int-card{background:var(--white);border:1px solid var(--g100);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);transition:.15s}
+.int-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.int-code{background:var(--g50);border-radius:7px;padding:9px 11px;margin-top:10px}
+.int-code-lbl{font-size:10px;font-weight:600;color:var(--g400);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+.int-code-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--blue);word-break:break-all}
+
+/* FORECAST */
+.forecast-card{background:var(--white);border:1px solid var(--g100);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.forecast-card.high-risk{border-top:3px solid var(--danger)}
+.forecast-card.medium-risk{border-top:3px solid var(--warning)}
+.forecast-card.low-risk{border-top:3px solid var(--success)}
+.risk-badge{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px}
+.confidence-bar{height:5px;background:var(--g100);border-radius:3px;overflow:hidden;margin-top:8px}
+.confidence-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--white);border-radius:16px;padding:28px 32px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:slideUp .2s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.modal-title{font-size:17px;font-weight:700;color:var(--g800);margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--g400);margin-bottom:20px}
+.form-row{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:600;color:var(--g600);margin-bottom:5px;display:block}
+.form-input{width:100%;border:1px solid var(--g200);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--g800);outline:none;font-family:'DM Sans',sans-serif;background:var(--g50);transition:.2s}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,51,160,.1);background:#fff}
+.form-select{width:100%;border:1px solid var(--g200);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--g800);outline:none;font-family:'DM Sans',sans-serif;background:var(--g50);cursor:pointer}
+.form-textarea{width:100%;border:1px solid var(--g200);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--g800);outline:none;font-family:'DM Sans',sans-serif;resize:vertical;min-height:80px;background:var(--g50)}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--g100)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--g800);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:2000;animation:toastIn .3s ease;display:flex;align-items:center;gap:10px}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.toast.success{border-left:4px solid #4ADE80}
+.toast.error{border-left:4px solid var(--danger)}
+.toast.info{border-left:4px solid var(--accent)}
+
+#warn-banner{background:#FEF3CD;border-bottom:1px solid #B45309;padding:8px 28px;text-align:center;font-size:12.5px;color:#92400E;display:none}
+</style>
+</head>
+<body>
+
+<div id="warn-banner">⚠️ <strong>ANTHROPIC_API_KEY not set.</strong> Chat uses demo responses. Set the key at the top of this file for live AI.</div>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="hdr-top">
+    <div class="logo">
+      <div class="logo-icon">P</div>
+      <div>
+        <span class="logo-text">PM Bot</span>
+        <span class="logo-sub">Proactive Problem Management · Cognizant</span>
+      </div>
+    </div>
+    <div class="pills">
+      <div class="pill"><span class="pdot"></span>Nexthink</div>
+      <div class="pill"><span class="pdot"></span>ServiceNow</div>
+      <div class="pill" id="claude-pill">
+        <span class="pdot" id="claude-dot" style="background:#FCD34D;box-shadow:0 0 6px #FCD34D"></span>
+        <span id="claude-label">Claude API</span>
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" data-tab="summary">📊 Overall Summary</button>
+    <button class="nav-btn" data-tab="sn-insights">⚙️ ServiceNow Insights</button>
+    <button class="nav-btn" data-tab="nx-insights">🔍 Nexthink Insights</button>
+    <button class="nav-btn" data-tab="forecast">🔮 Problem Forecast</button>
+    <button class="nav-btn" data-tab="chat">💬 PM Bot Chat</button>
+    <button class="nav-btn" data-tab="kanban">📋 Kanban Board</button>
+    <button class="nav-btn" data-tab="analytics">📈 Adoption Monitor</button>
+    <button class="nav-btn" data-tab="connect">🔗 Integrations</button>
+  </nav>
+</div>
+
+<div id="app">
+
+<!-- ══════════════════════════════════════════════
+     TAB 1 — OVERALL SUMMARY
+══════════════════════════════════════════════ -->
+<div id="tab-summary" class="tab active">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px">
+    <div>
+      <div class="page-title">Overall Summary — Proactive Problem Management</div>
+      <div class="page-sub">Cross-system insights from ServiceNow + Nexthink · Refreshed <span id="refresh-time"></span></div>
+    </div>
+    <button class="action-btn" onclick="switchTab('chat')">+ Ask PM Bot</button>
+  </div>
+
+  <!-- Top-level KPIs -->
+  <div class="section-title">Cross-System KPIs</div>
+  <div class="grid4" style="margin-bottom:24px" id="summary-kpis"></div>
+
+  <!-- Dual-panel insights -->
+  <div class="grid2" style="margin-bottom:20px">
+    <!-- ServiceNow panel -->
+    <div class="summary-panel">
+      <div class="summary-panel-hdr sn">
+        <span style="font-size:20px">⚙️</span>
+        <div style="flex:1">
+          <div class="summary-panel-title">ServiceNow Insights</div>
+          <div class="summary-panel-sub">Incident patterns relevant for proactive PM</div>
+        </div>
+        <button class="sec-btn" style="padding:6px 12px;font-size:11.5px" onclick="switchTab('sn-insights')">View Details →</button>
+      </div>
+      <div class="summary-panel-body">
+        <div class="insight-list" id="sn-summary-list"></div>
+      </div>
+    </div>
+
+    <!-- Nexthink panel -->
+    <div class="summary-panel">
+      <div class="summary-panel-hdr nx">
+        <span style="font-size:20px">🔍</span>
+        <div style="flex:1">
+          <div class="summary-panel-title">Nexthink Insights</div>
+          <div class="summary-panel-sub">Device telemetry & tool health observations</div>
+        </div>
+        <button class="sec-btn" style="padding:6px 12px;font-size:11.5px" onclick="switchTab('nx-insights')">View Details →</button>
+      </div>
+      <div class="summary-panel-body">
+        <div class="insight-list" id="nx-summary-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top issues snapshot -->
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--g100);display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:14px;font-weight:700;color:var(--g800)">Top Problem Candidates</div>
+        <div style="font-size:11px;color:var(--g400);margin-top:1px">Select issues to create Kanban cards for PM tracking</div>
+      </div>
+      <div class="flex-row" style="gap:8px">
+        <span id="selected-count" style="font-size:12px;color:var(--g600);font-weight:600"></span>
+        <button class="action-btn" id="create-kanban-btn" onclick="createKanbanFromSelected()" style="display:none;font-size:12px;padding:7px 14px">📋 Create Kanban Card(s)</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="issues-table" id="issues-table">
+        <thead>
+          <tr>
+            <th style="width:36px"></th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Affected</th>
+            <th>Incidents</th>
+            <th>Quantification</th>
+            <th>Quick Summary</th>
+            <th>Priority</th>
+            <th style="text-align:center">Kanban</th>
+          </tr>
+        </thead>
+        <tbody id="issues-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 2 — SERVICENOW INSIGHTS
+══════════════════════════════════════════════ -->
+<div id="tab-sn-insights" class="tab">
+  <div class="page-title">ServiceNow Insights for Proactive Problem Management</div>
+  <div class="page-sub" style="margin-bottom:20px">Recurring patterns, MTTR breach risk, and PRB candidates from incident data</div>
+
+  <!-- KPIs -->
+  <div class="section-title">Incident KPIs</div>
+  <div class="grid4" style="margin-bottom:22px" id="sn-kpis"></div>
+
+  <!-- Priority breakdown + Recurring -->
+  <div class="grid2" style="margin-bottom:22px">
+    <div class="card" style="padding:18px 20px">
+      <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:14px">Incident Priority Distribution</div>
+      <div class="grid2" style="gap:12px;margin-bottom:12px">
+        <div style="background:var(--g50);border-radius:10px;padding:14px;text-align:center;border-top:3px solid var(--danger)"><div style="font-size:26px;font-weight:700;color:var(--danger)">7</div><div style="font-size:11px;color:var(--g600);margin-top:2px">P1 Critical</div></div>
+        <div style="background:var(--g50);border-radius:10px;padding:14px;text-align:center;border-top:3px solid var(--warning)"><div style="font-size:26px;font-weight:700;color:var(--warning)">48</div><div style="font-size:11px;color:var(--g600);margin-top:2px">P2 High</div></div>
+        <div style="background:var(--g50);border-radius:10px;padding:14px;text-align:center;border-top:3px solid var(--info)"><div style="font-size:26px;font-weight:700;color:var(--info)">312</div><div style="font-size:11px;color:var(--g600);margin-top:2px">P3 Medium</div></div>
+        <div style="background:var(--g50);border-radius:10px;padding:14px;text-align:center;border-top:3px solid var(--g400)"><div style="font-size:26px;font-weight:700;color:var(--g600)">917</div><div style="font-size:11px;color:var(--g600);margin-top:2px">P4 Low</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--g400);text-align:center;padding-top:10px;border-top:1px solid var(--g100)">Total open: <strong style="color:var(--g800)">1,284</strong> · MTTR P1: <strong style="color:var(--g800)">3.2h</strong> · MTTR P2: <strong style="color:var(--g800)">8.7h</strong></div>
+    </div>
+
+    <div class="card" style="padding:18px 20px">
+      <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:14px">Top Incident Categories — Trend</div>
+      <div id="sn-cat-bars"></div>
+    </div>
+  </div>
+
+  <!-- Recurring + PRB candidates -->
+  <div class="grid2" style="margin-bottom:22px">
+    <div class="card" style="padding:18px 20px">
+      <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:14px">PRB Candidates — Recurring Patterns (7d)</div>
+      <div id="prb-candidates"></div>
+    </div>
+    <div class="card" style="padding:18px 20px">
+      <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:14px">SLA Breach Risk — Unresolved &gt;7d</div>
+      <div id="sla-breach-list"></div>
+    </div>
+  </div>
+
+  <!-- Detailed analyst notes -->
+  <div class="card" style="padding:18px 20px">
+    <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:12px">📋 Analyst Observations</div>
+    <div id="sn-observations"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 3 — NEXTHINK INSIGHTS
+══════════════════════════════════════════════ -->
+<div id="tab-nx-insights" class="tab">
+  <div class="page-title">Nexthink Insights for Proactive Problem Management</div>
+  <div class="page-sub" style="margin-bottom:20px">Device telemetry, app stability, OS health & Nexthink tool effectiveness</div>
+
+  <!-- KPIs -->
+  <div class="section-title">Device & Application KPIs</div>
+  <div class="grid4" style="margin-bottom:22px" id="nx-kpis"></div>
+
+  <!-- App crashes + Performance alerts -->
+  <div class="grid2" style="margin-bottom:22px">
+    <div class="card" style="padding:18px 20px">
+      <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:14px">Top Crashing Applications (7d)</div>
+      <div id="nx-app-bars"></div>
+    </div>
+    <div class="card" style="padding:18px 20px">
+      <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:14px">Performance Alerts — Device Estate</div>
+      <div id="nx-perf-alerts"></div>
+    </div>
+  </div>
+
+  <!-- Nexthink Tool Health -->
+  <div class="section-title">Nexthink Tool Health — Remote Actions · Campaigns · Workflows</div>
+  <div class="tool-health-grid" id="tool-health-grid"></div>
+  <div class="grid3" style="margin-bottom:22px" id="tool-trend-grid"></div>
+
+  <!-- OS Health -->
+  <div class="card" style="padding:18px 20px;margin-bottom:22px">
+    <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:14px">OS Health & Patch Compliance</div>
+    <div id="os-health-content"></div>
+  </div>
+
+  <!-- Analyst notes -->
+  <div class="card" style="padding:18px 20px">
+    <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:12px">🔍 Analyst Observations</div>
+    <div id="nx-observations"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 4 — PROBLEM FORECAST
+══════════════════════════════════════════════ -->
+<div id="tab-forecast" class="tab">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px">
+    <div>
+      <div class="page-title">🔮 Problem Forecast — Predictive Analysis</div>
+      <div class="page-sub">Potential problems identified through trend analysis of Nexthink + ServiceNow data</div>
+    </div>
+    <div class="flex-row" style="gap:8px">
+      <span style="font-size:11px;color:var(--g400)">Forecast horizon:</span>
+      <select class="form-select" id="forecast-horizon" style="width:auto;padding:6px 10px;font-size:12px" onchange="renderForecast()">
+        <option value="7">Next 7 days</option>
+        <option value="14" selected>Next 14 days</option>
+        <option value="30">Next 30 days</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Forecast summary cards -->
+  <div class="grid4" style="margin-bottom:22px" id="forecast-summary"></div>
+
+  <!-- High-confidence predictions -->
+  <div class="section-title">High-Confidence Problem Predictions</div>
+  <div class="grid2" style="margin-bottom:22px" id="forecast-predictions"></div>
+
+  <!-- Trend projection chart -->
+  <div class="card" style="padding:18px 20px;margin-bottom:22px">
+    <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:8px">Incident Volume Projection — Historical + Forecast</div>
+    <div style="font-size:11px;color:var(--g400);margin-bottom:14px">Dashed line shows projected trajectory based on 30-day moving average and trend velocity</div>
+    <div id="forecast-chart"></div>
+  </div>
+
+  <!-- Risk factors -->
+  <div class="card" style="padding:18px 20px;margin-bottom:22px">
+    <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:14px">📍 Top Risk Factors Driving Forecast</div>
+    <div id="risk-factors"></div>
+  </div>
+
+  <!-- Recommended preventive actions -->
+  <div class="card" style="padding:18px 20px;background:var(--blue-light);border-color:rgba(0,51,160,.15)">
+    <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:10px">💡 Recommended Preventive Actions</div>
+    <div id="preventive-actions" style="font-size:13px;color:var(--g800);line-height:1.65"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 5 — CHAT (with Nexthink Alerts sidebar)
+══════════════════════════════════════════════ -->
+<div id="tab-chat" class="tab">
+  <div class="chat-layout">
+    <div>
+      <!-- Chat KPI strip -->
+      <div class="grid4" style="margin-bottom:16px">
+        <div class="kpi-card" style="border-top:3px solid var(--danger)">
+          <div class="kpi-label">Open Incidents</div><div class="kpi-value">1,284</div>
+          <div class="kpi-sub"><span class="kpi-trend-up">↑ 12%</span> · P1: 7</div>
+        </div>
+        <div class="kpi-card" style="border-top:3px solid var(--blue)">
+          <div class="kpi-label">Devices</div><div class="kpi-value">12.8K</div>
+          <div class="kpi-sub">Nexthink connected</div>
+        </div>
+        <div class="kpi-card" style="border-top:3px solid var(--warning)">
+          <div class="kpi-label">App Crashes/7d</div><div class="kpi-value">2,341</div>
+          <div class="kpi-sub"><span class="kpi-trend-up">↑ 8%</span></div>
+        </div>
+        <div class="kpi-card" style="border-top:3px solid var(--success)">
+          <div class="kpi-label">Recurring</div><div class="kpi-value">438</div>
+          <div class="kpi-sub">PRB candidates</div>
+        </div>
+      </div>
+
+      <div class="chat-window">
+        <div class="chat-hdr">
+          <span style="font-size:13px;font-weight:600;color:var(--g800)">AI Chat — Nexthink + ServiceNow</span>
+          <span style="font-size:11px;color:var(--g400)" id="exchange-count">0 exchanges</span>
+        </div>
+        <div class="chat-msgs" id="chat-messages"></div>
+        <div class="chat-input-area">
+          <div class="input-row">
+            <input id="chat-input" type="text" placeholder="Ask PM Bot… e.g. 'Why are VPN incidents increasing?'" autocomplete="off"/>
+            <button class="send-btn" id="send-btn" onclick="sendMessage()">Analyze</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right sidebar — Top Nexthink Alerts -->
+    <div class="flex-col" style="gap:14px">
+      <div class="card" style="padding:14px 16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--purple)">🔍 Top Nexthink Alerts</div>
+            <div style="font-size:10.5px;color:var(--g400);margin-top:1px">Click to ask PM Bot</div>
+          </div>
+          <span class="badge" style="background:var(--purple-bg);color:var(--purple);font-size:10px">LIVE</span>
+        </div>
+        <div id="nx-alerts-list"></div>
+      </div>
+
+      <div class="card" style="padding:14px 16px">
+        <div class="section-title">Suggested Queries</div>
+        <button class="add-card-btn" style="border-style:solid;color:var(--blue);margin-bottom:5px;font-size:11.5px;padding:6px 10px" onclick="sendMessage('Analyze VPN-related incidents and identify root cause')">Analyze VPN root cause</button>
+        <button class="add-card-btn" style="border-style:solid;color:var(--blue);margin-bottom:5px;font-size:11.5px;padding:6px 10px" onclick="sendMessage('Which applications are causing the most disruption this week?')">Most disruptive applications?</button>
+        <button class="add-card-btn" style="border-style:solid;color:var(--blue);margin-bottom:5px;font-size:11.5px;padding:6px 10px" onclick="sendMessage('Show me recurring incidents that should be Problem tickets')">Recurring → PRB candidates</button>
+        <button class="add-card-btn" style="border-style:solid;color:var(--blue);font-size:11.5px;padding:6px 10px" onclick="sendMessage('Forecast problems likely in the next 14 days')">Forecast next 14 days</button>
+      </div>
+
+      <div class="card" style="padding:14px 16px;background:var(--blue-light);border-color:rgba(0,51,160,.15);text-align:center">
+        <div style="font-size:24px;font-weight:700;color:var(--blue)" id="session-count">0</div>
+        <div style="font-size:10.5px;color:rgba(0,51,160,.6);font-weight:500">queries this session</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 6 — KANBAN BOARD
+══════════════════════════════════════════════ -->
+<div id="tab-kanban" class="tab">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px">
+    <div>
+      <div class="page-title">Problem Management Kanban</div>
+      <div class="page-sub">Track from identification to resolution · Create ServiceNow Problem tickets directly from cards</div>
+    </div>
+    <div class="flex-row" style="gap:8px">
+      <button class="sec-btn" onclick="switchTab('summary')">← Top Issues</button>
+      <button class="action-btn" onclick="openAddCardModal(null)">+ Add Ticket</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:12px 18px;margin-bottom:18px;background:var(--g50);border-color:var(--g200)">
+    <div class="flex-row" style="gap:12px;flex-wrap:wrap">
+      <span style="font-size:12px;font-weight:600;color:var(--g600)">🔗 Kanban Portal:</span>
+      <input id="kanban-portal-url" type="text" placeholder="https://your-jira.atlassian.net (or Azure DevOps / ServiceNow)" style="flex:1;min-width:260px;border:1px solid var(--g200);border-radius:7px;padding:6px 11px;font-size:12px;color:var(--g800);outline:none;background:var(--white)"/>
+      <input id="kanban-portal-token" type="password" placeholder="API token / PAT" style="width:180px;border:1px solid var(--g200);border-radius:7px;padding:6px 11px;font-size:12px;color:var(--g800);outline:none;background:var(--white)"/>
+      <button class="kbtn kbtn-sn" style="padding:6px 14px;font-size:12px" onclick="testKanbanPortal()">Test Connection</button>
+      <span id="portal-status" style="font-size:11px;color:var(--g400)"></span>
+    </div>
+  </div>
+
+  <div class="kboard" id="kboard"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 7 — ADOPTION MONITOR
+══════════════════════════════════════════════ -->
+<div id="tab-analytics" class="tab">
+  <div class="page-title" style="margin-bottom:4px">Adoption Monitor & Query Analytics</div>
+  <div class="page-sub" style="margin-bottom:20px">Session-level tracking of PM Bot usage, query categories, and ticket activity</div>
+  <div class="grid4" style="margin-bottom:20px">
+    <div class="kpi-card" style="border-top:3px solid var(--blue)"><div class="kpi-label">Queries This Session</div><div class="kpi-value" id="stat-queries">0</div><div class="kpi-sub">Logged with timestamps</div></div>
+    <div class="kpi-card" style="border-top:3px solid var(--accent)"><div class="kpi-label">PM Tickets Total</div><div class="kpi-value" id="stat-tickets">5</div><div class="kpi-sub">Across all stages</div></div>
+    <div class="kpi-card" style="border-top:3px solid var(--success)"><div class="kpi-label">Resolved</div><div class="kpi-value" id="stat-resolved">1</div><div class="kpi-sub">Closed tickets</div></div>
+    <div class="kpi-card" style="border-top:3px solid var(--warning)"><div class="kpi-label">Active Users</div><div class="kpi-value">1</div><div class="kpi-sub">Current session</div></div>
+  </div>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:13px 18px;border-bottom:1px solid var(--g100);font-size:13px;font-weight:700;color:var(--g800)">Query Log</div>
+      <div style="max-height:340px;overflow-y:auto">
+        <table class="log-tbl" id="log-table"><tbody id="log-body"><tr><td colspan="3" style="text-align:center;padding:28px;color:var(--g400)">No queries yet.</td></tr></tbody></table>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="padding:18px 20px">
+        <div style="font-size:13px;font-weight:700;color:var(--g800);margin-bottom:14px">Query Categories</div>
+        <div id="cat-chart"><p style="font-size:12px;color:var(--g400)">Ask PM Bot a question to populate this chart.</p></div>
+      </div>
+      <div class="card" style="padding:18px 20px">
+        <div class="section-title">PM Ticket Funnel</div>
+        <div id="funnel-chart"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 8 — INTEGRATIONS
+══════════════════════════════════════════════ -->
+<div id="tab-connect" class="tab">
+  <div class="page-title" style="margin-bottom:4px">Integration Architecture</div>
+  <div class="page-sub" style="margin-bottom:20px">PM Bot connectivity map — API endpoints, data sources, and production connector guidance</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+    <div style="display:flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--g100);border-radius:8px;padding:5px 13px;font-size:12px"><div style="width:8px;height:8px;border-radius:50%;background:#4ADE80"></div><span style="font-weight:600;color:var(--g800)">Server OK</span></div>
+    <div style="display:flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--g100);border-radius:8px;padding:5px 13px;font-size:12px"><span style="color:var(--g600)">Mode:</span><span style="font-weight:600;color:var(--blue)" id="mode-badge">mock</span></div>
+    <div style="display:flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--g100);border-radius:8px;padding:5px 13px;font-size:12px"><span style="color:var(--g600)">Version:</span><span style="font-weight:600;color:var(--g800)">v3.0.0</span></div>
+  </div>
+  <div class="int-grid" id="int-grid"></div>
+  <div class="card" style="padding:18px 22px;background:var(--blue-light);border-color:rgba(0,51,160,.15);margin-top:16px">
+    <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:7px">📐 Production Deployment Architecture</div>
+    <div style="font-size:13px;color:var(--g800);line-height:1.65;margin-bottom:6px"><strong>Stack:</strong> React + TypeScript + Tailwind (frontend) → Node.js / Express (backend, :3001) → Anthropic Claude API → Nexthink Infinity API + ServiceNow Table API + Kanban Portal (Jira / Azure DevOps / ServiceNow).</div>
+    <div style="font-size:13px;color:var(--g800);line-height:1.65"><strong>Portable deployment:</strong> This HTML demo runs entirely in the browser. For production, use the downloadable Node.js package: set <code style="font-family:'DM Mono',monospace;font-size:11.5px;background:rgba(0,51,160,.08);padding:1px 5px;border-radius:4px">DATA_MODE=live</code> and all credentials, then <code style="font-family:'DM Mono',monospace;font-size:11.5px;background:rgba(0,51,160,.08);padding:1px 5px;border-radius:4px">NODE_ENV=production npm start</code>.</div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<!-- MODALS (Kanban + ServiceNow) -->
+<div id="modal-kanban" style="display:none" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-kanban')">
+  <div class="modal">
+    <div class="modal-title">📋 Create Kanban Card</div>
+    <div class="modal-sub">Add to the PM Kanban board · Optionally push to connected portal</div>
+    <div class="form-row">
+      <label class="form-label">Problem Title *</label>
+      <input class="form-input" id="mk-title" placeholder="Brief description of the problem"/>
+    </div>
+    <div class="field-row">
+      <div class="form-row">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="mk-cat">
+          <option value="Network">Network</option><option value="Application">Application</option>
+          <option value="Operating System">Operating System</option><option value="Security">Security</option>
+          <option value="Performance">Performance</option><option value="Nexthink Tool">Nexthink Tool</option>
+          <option value="General">General</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Initial Stage</label>
+        <select class="form-select" id="mk-stage">
+          <option value="identified">Identified</option><option value="inDiscussion">In Discussion</option>
+          <option value="problemRaised">Problem Raised</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Impact / Quantification</label>
+      <input class="form-input" id="mk-impact" placeholder="e.g. 4,200 users affected · 298 crashes/7d"/>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Summary</label>
+      <textarea class="form-textarea" id="mk-summary" placeholder="Brief root cause or observation summary…"></textarea>
+    </div>
+    <div style="background:var(--g50);border-radius:9px;padding:12px 14px;border:1px solid var(--g200)">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--g800)">
+        <input type="checkbox" id="mk-push-portal" style="accent-color:var(--blue);width:16px;height:16px"/>
+        Also push to connected Kanban Portal
+      </label>
+      <div style="font-size:11.5px;color:var(--g400);margin-top:5px;margin-left:24px">Configure portal URL in the Kanban Board tab.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="sec-btn" onclick="closeModal('modal-kanban')">Cancel</button>
+      <button class="action-btn" onclick="submitKanbanCard()">Create Card</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-sn" style="display:none" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-sn')">
+  <div class="modal">
+    <div class="modal-title">⚙️ Raise ServiceNow Problem Ticket</div>
+    <div class="modal-sub">Create a formal PRB record in the ServiceNow Problem Management module</div>
+    <div class="form-row">
+      <label class="form-label">Short Description *</label>
+      <input class="form-input" id="sn-short-desc" placeholder="Problem ticket short description"/>
+    </div>
+    <div class="field-row">
+      <div class="form-row">
+        <label class="form-label">Priority</label>
+        <select class="form-select" id="sn-priority">
+          <option value="1">1 – Critical</option><option value="2" selected>2 – High</option>
+          <option value="3">3 – Moderate</option><option value="4">4 – Low</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Assignment Group</label>
+        <input class="form-input" id="sn-group" placeholder="e.g. Infrastructure-Network"/>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="form-row">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="sn-category">
+          <option>Network</option><option>Software</option><option>Hardware</option>
+          <option>Database</option><option>Security</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Subcategory</label>
+        <input class="form-input" id="sn-subcategory" placeholder="e.g. Connectivity"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Description / Root Cause Details</label>
+      <textarea class="form-textarea" id="sn-description" style="min-height:90px"></textarea>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Affected Configuration Items (CI)</label>
+      <input class="form-input" id="sn-ci" placeholder="e.g. Cisco AnyConnect, VPN-GW-01"/>
+    </div>
+    <div class="field-row">
+      <div class="form-row">
+        <label class="form-label">ServiceNow Base URL</label>
+        <input class="form-input" id="sn-base-url" placeholder="https://your-instance.service-now.com"/>
+      </div>
+      <div class="form-row">
+        <label class="form-label">API Token / Basic Auth</label>
+        <input class="form-input" id="sn-api-token" type="password" placeholder="Base64 or Bearer token"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="sec-btn" onclick="closeModal('modal-sn')">Cancel</button>
+      <button class="action-btn" onclick="submitSNTicket()">Raise Problem Ticket</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const ANTHROPIC_API_KEY = '';  // ← sk-ant-... or leave blank for demo mode
+
+// ── MOCK DATA ─────────────────────────────────────────────────
+const NX = {
+  devices_monitored:12840, avg_cpu_7d:78.4, avg_memory_7d:82.1,
+  application_crashes_7d:2341, slow_logins_count:4512,
+  top_errors:[
+    {app:'Microsoft Teams',crashes:831,affected_users:2100},
+    {app:'SAP ERP',crashes:412,affected_users:980},
+    {app:'VPN Client (Cisco AnyConnect)',crashes:298,affected_users:4200},
+    {app:'Outlook 365',crashes:276,affected_users:3100}
+  ],
+  performance_alerts:[
+    {type:'High CPU',count:1842,threshold:'80%+'},
+    {type:'Memory Pressure',count:1201,threshold:'85%+'},
+    {type:'Disk I/O Bottleneck',count:643,threshold:'90%+'}
+  ],
+  os_health:{patched:68,unpatched:32,critical_cve:14},
+  tool_health:{
+    remote_actions:{total:240,failed:18,success_rate:92.5,trend:[88,90,89,91,93,92,91,93,94,92,93,95,92,90,91,93,94,95,93,92,91,93,94,95,93,92,91,93,94,92]},
+    campaigns:{total:64,failed:7,success_rate:89.1,trend:[85,86,87,88,86,87,89,88,90,89,88,90,89,88,87,89,90,91,90,89,88,89,90,91,89,88,87,89,90,89]},
+    workflows:{total:128,failed:4,success_rate:96.9,trend:[94,95,96,95,97,96,97,98,97,96,97,98,97,96,97,98,96,97,98,97,96,97,97,98,97,96,97,97,98,97]}
+  }
+};
+const SN = {
+  total_open:1284,p1:7,p2:48,p3:312,p4:917,
+  top_categories:[
+    {category:'Network Connectivity',count:287,trend:'up'},
+    {category:'Application Performance',count:241,trend:'up'},
+    {category:'VPN Issues',count:198,trend:'up'},
+    {category:'Email / Outlook',count:176,trend:'stable'},
+    {category:'Hardware Failure',count:143,trend:'down'}
+  ],
+  mttr_hours:{p1:3.2,p2:8.7,p3:42,p4:120},
+  recurring_7d:438,unresolved_7d_plus:156,
+  prb_candidates:[
+    {pattern:'VPN AnyConnect crashes',count:198,users:4200,trend:'up',pattern_age_days:8,recommended_prio:'P2'},
+    {pattern:'Teams memory leak',count:241,users:2100,trend:'up',pattern_age_days:12,recommended_prio:'P1'},
+    {pattern:'SAP ERP timeout',count:87,users:980,trend:'stable',pattern_age_days:18,recommended_prio:'P2'},
+    {pattern:'Outlook OST corruption',count:64,users:3100,trend:'up',pattern_age_days:5,recommended_prio:'P3'}
+  ],
+  sla_breach:[
+    {id:'INC0028471',title:'P2 — VPN connection drops for finance team',age_days:11,prio:'P2',breach_in_h:-72},
+    {id:'INC0028503',title:'P2 — SAP ERP login failures (intermittent)',age_days:9,prio:'P2',breach_in_h:-24},
+    {id:'INC0028589',title:'P3 — Outlook indexing — multiple users',age_days:14,prio:'P3',breach_in_h:-168},
+    {id:'INC0028612',title:'P1 — Network outage APAC office',age_days:8,prio:'P1',breach_in_h:-120}
+  ],
+  historical_volume:[52,58,61,55,63,67,72,68,74,80,76,82,79,85,88,84,90,87,93,96,91,98,102,97,104,108,103,110,107,114]
+};
+
+const TRENDS = {
+  network:    [52,58,61,55,63,67,72,68,74,80,76,82,79,85,88,84,90,87,93,96,91,98,102,97,104,108,103,110,107,114],
+  application:[38,42,40,45,48,44,50,53,49,55,58,54,60,63,59,65,68,64,70,73,69,75,78,74,80,83,79,85,88,84],
+  os:         [22,24,21,26,23,28,25,30,27,32,29,34,31,29,33,36,33,38,35,40,37,42,39,44,41,46,43,48,45,50]
+};
+
+const TOP_ISSUES = [
+  {id:'i1',type:'Application Crash',category:'Application',cat_key:'Application',affected:2100,incidents:831,quant:'~17,400 lost hrs/wk',summary:'Teams v1.6 memory leak on Win11 22H2',priority:'P1'},
+  {id:'i2',type:'Network Failure',category:'Network',cat_key:'Network',affected:4200,incidents:298,quant:'~1,750 hrs lost',summary:'Cisco AnyConnect crashes post-KB5036893',priority:'P2'},
+  {id:'i3',type:'Performance Degradation',category:'Operating System',cat_key:'OS',affected:4512,incidents:4512,quant:'~600 hrs/day',summary:'GP processing delay; 643 Disk I/O bottleneck',priority:'P2'},
+  {id:'i4',type:'Application Crash',category:'Application',cat_key:'Application',affected:980,incidents:412,quant:'~4,100 hrs/wk',summary:'SAP ERP timeout on memory-pressured devices',priority:'P2'},
+  {id:'i5',type:'Security Exposure',category:'Operating System',cat_key:'OS',affected:4109,incidents:14,quant:'14 CVEs · 32% unpatched',summary:'32% of estate unpatched — active CVE risk',priority:'P1'},
+  {id:'i6',type:'Application Error',category:'Application',cat_key:'Application',affected:3100,incidents:276,quant:'~2,760 hrs/7d',summary:'Outlook OST cache corruption on shared drives',priority:'P3'},
+  {id:'i7',type:'Tool Health Failure',category:'Nexthink Tool',cat_key:'Nexthink',affected:0,incidents:18,quant:'18 failed RAs · 7.5% fail',summary:'Remote Action executor service timeouts',priority:'P2'},
+  {id:'i8',type:'Tool Health Failure',category:'Nexthink Tool',cat_key:'Nexthink',affected:0,incidents:7,quant:'7 Campaign failures',summary:'SMTP relay misconfig on 3 collector nodes',priority:'P3'}
+];
+
+// Top Nexthink alerts for chat sidebar
+const NX_ALERTS = [
+  {icon:'💥',severity:'critical',title:'Teams crashes spike',quant:'<strong>831</strong> crashes/7d · <strong>2,100</strong> users · ↑ 23%',query:'Why is Teams crashing on so many devices?'},
+  {icon:'🌐',severity:'critical',title:'VPN AnyConnect failures',quant:'<strong>298</strong> crashes · <strong>4,200</strong> users impacted',query:'Analyze VPN AnyConnect failures and root cause'},
+  {icon:'🔥',severity:'high',title:'High CPU on 1,842 devices',quant:'CPU ≥80% · ~14% of estate',query:'Which devices have sustained high CPU and why?'},
+  {icon:'💾',severity:'high',title:'Memory pressure alert',quant:'<strong>1,201</strong> devices ≥85% RAM',query:'What apps are driving memory pressure on devices?'},
+  {icon:'🔐',severity:'high',title:'Unpatched OS · 32% estate',quant:'<strong>14</strong> critical CVEs · <strong>4,109</strong> devices',query:'Identify security risks in the current device estate'},
+  {icon:'⏱️',severity:'medium',title:'Slow login events',quant:'<strong>4,512</strong> events · 8-min avg delay',query:'What is impacting login times for employees?'},
+  {icon:'💿',severity:'medium',title:'Disk I/O bottleneck',quant:'<strong>643</strong> devices ≥90% I/O',query:'Which devices have disk I/O bottlenecks?'},
+  {icon:'⚙️',severity:'medium',title:'Nexthink RA failures',quant:'<strong>18</strong> Remote Actions failed (7.5%)',query:'Why are Nexthink Remote Actions failing?'}
+];
+
+// ── STATE ─────────────────────────────────────────────────────
+let messages=[],queryLog=[],exchangeCount=0;
+let selectedIssues=new Set();
+let kanbanData={
+  identified:[
+    {id:'k1',title:'VPN Client crashes affecting remote workers',impact:'4,200 users · 298 crashes/7d',cat:'Network',catColor:'#0056A3',catBg:'#E0EEF9',date:'May 12',summary:'AnyConnect incompatibility',snTicket:null},
+    {id:'k2',title:'Teams instability on Win 11 22H2',impact:'2,100 users · 831 crashes/7d',cat:'Application',catColor:'#B45309',catBg:'#FEF3CD',date:'May 11',summary:'GPU rendering memory leak',snTicket:null}
+  ],
+  inDiscussion:[
+    {id:'k3',title:'Slow logon — GP processing delay',impact:'4,512 users impacted',cat:'Performance',catColor:'#0B8A4C',catBg:'#E6F5ED',date:'May 10',summary:'Domain controller GP timeout',snTicket:null}
+  ],
+  problemRaised:[
+    {id:'k4',title:'SAP ERP timeout under memory load',impact:'980 users · 412 crashes/7d',cat:'Application',catColor:'#B45309',catBg:'#FEF3CD',date:'May 8',summary:'Memory pressure correlation',snTicket:'PRB0012847'}
+  ],
+  resolved:[
+    {id:'k5',title:'Outlook search indexing (KB5004476)',impact:'3,100 users resolved via patch',cat:'Application',catColor:'#B45309',catBg:'#FEF3CD',date:'May 5',summary:'OST corruption — OS patch resolved',snTicket:'PRB0012801'}
+  ]
+};
+let pendingSNCard=null;
+
+// ── INIT ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  checkApiKey();
+  document.getElementById('refresh-time').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
+  document.getElementById('chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+
+  renderSummary();
+  renderSNInsights();
+  renderNXInsights();
+  renderForecast();
+  renderNXAlerts();
+  renderIssuesTable();
+  renderKanban();
+  renderIntegrations();
+  renderFunnel();
+
+  appendBotMessage(`Hello! I'm **PM Bot**, your AI-powered Proactive Problem Management assistant.\n\nI'm connected to **Nexthink** (${NX.devices_monitored.toLocaleString()} devices monitored) and **ServiceNow** (${SN.total_open.toLocaleString()} open incidents).\n\nCheck the **Overall Summary** tab for cross-system insights, or click any of the Top Nexthink Alerts on the right to ask me about it directly.`,null);
+});
+
+function checkApiKey(){
+  if(ANTHROPIC_API_KEY){
+    document.getElementById('claude-dot').style.cssText='background:#4ADE80;box-shadow:0 0 6px #4ADE80';
+    document.getElementById('claude-label').textContent='Claude API ✓';
+  } else { document.getElementById('warn-banner').style.display='block'; }
+}
+
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelector(`[data-tab="${id}"]`).classList.add('active');
+  if(id==='analytics') updateAnalytics();
+  if(id==='kanban') renderKanban();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════════
+//  OVERALL SUMMARY
+// ══════════════════════════════════════════════
+function renderSummary(){
+  // Top KPIs
+  const kpis=[
+    {label:'Total Open Incidents',value:SN.total_open.toLocaleString(),sub:`P1: ${SN.p1} · P2: ${SN.p2}`,color:'var(--danger)',trend:'↑ 12% wk'},
+    {label:'PRB Candidates',value:SN.prb_candidates.length,sub:`${SN.recurring_7d} recurring incidents`,color:'var(--accent)',trend:'Action needed'},
+    {label:'Devices Monitored',value:(NX.devices_monitored/1000).toFixed(1)+'K',sub:`${NX.application_crashes_7d.toLocaleString()} crashes/7d`,color:'var(--blue)',trend:'Nexthink live'},
+    {label:'Critical Risks',value:TOP_ISSUES.filter(i=>i.priority==='P1').length+NX.os_health.critical_cve,sub:`${NX.os_health.critical_cve} CVEs · ${NX.os_health.unpatched}% unpatched`,color:'var(--warning)',trend:'⚠️ Urgent'}
+  ];
+  document.getElementById('summary-kpis').innerHTML=kpis.map(k=>`
+    <div class="kpi-card">
+      <div class="kpi-accent" style="background:${k.color}"></div>
+      <div class="kpi-label" style="margin-top:4px">${k.label}</div>
+      <div class="kpi-value" style="color:${k.color}">${k.value}</div>
+      <div class="kpi-sub"><span class="kpi-trend-up">${k.trend}</span> · ${k.sub}</div>
+    </div>`).join('');
+
+  // ServiceNow insights
+  const snInsights=[
+    {icon:'🔄',headline:'438 recurring incidents (34% of open)',meta:'These are <strong>strong PRB candidates</strong> — each averages <strong>2.3×</strong> the resolution time of first-time incidents.'},
+    {icon:'⏰',headline:'156 incidents unresolved &gt;7 days',meta:'<strong>SLA breach risk</strong> on P2/P3 items. MTTR P2 is <strong>8.7h</strong>; aged incidents typically degrade further.'},
+    {icon:'📈',headline:'Top 3 categories all trending UP',meta:'Network Connectivity (<strong>287</strong>), Application Performance (<strong>241</strong>), and VPN Issues (<strong>198</strong>) — combined <strong>726 incidents</strong> growing weekly.'},
+    {icon:'🚨',headline:'7 P1 incidents currently active',meta:'MTTR P1 at <strong>3.2h</strong>. Recommend immediate cross-functional war-room for any P1 &gt;4h.'}
+  ];
+  document.getElementById('sn-summary-list').innerHTML=snInsights.map(i=>`
+    <div class="insight-row sn">
+      <span class="insight-icon">${i.icon}</span>
+      <div class="insight-content"><div class="insight-headline">${i.headline}</div><div class="insight-meta">${i.meta}</div></div>
+    </div>`).join('');
+
+  // Nexthink insights
+  const nxInsights=[
+    {icon:'💥',headline:'Microsoft Teams: 831 crashes/7d',meta:'<strong>2,100 users</strong> affected — 3.5× the crash rate of any other app. Memory leak correlates with <strong>1,201 devices</strong> at 85%+ RAM.'},
+    {icon:'🌐',headline:'VPN AnyConnect failing at scale',meta:'<strong>298 crashes</strong> impacting <strong>4,200 users</strong> — widest user impact. Likely linked to recent Windows Update.'},
+    {icon:'🔥',headline:'1,842 devices at sustained high CPU',meta:'CPU ≥80% on ~14% of estate. Strongly correlated with app instability and slow logins (<strong>4,512 events</strong>).'},
+    {icon:'⚙️',headline:'Nexthink tool health degraded',meta:'Remote Actions <strong>92.5%</strong> success (<strong>18 failed</strong>), Campaigns <strong>89.1%</strong> (<strong>7 failed</strong>) — limiting auto-remediation capability.'}
+  ];
+  document.getElementById('nx-summary-list').innerHTML=nxInsights.map(i=>`
+    <div class="insight-row nx">
+      <span class="insight-icon">${i.icon}</span>
+      <div class="insight-content"><div class="insight-headline">${i.headline}</div><div class="insight-meta">${i.meta}</div></div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  SERVICENOW INSIGHTS TAB
+// ══════════════════════════════════════════════
+function renderSNInsights(){
+  const kpis=[
+    {label:'Total Open',value:SN.total_open.toLocaleString(),sub:'All priorities',color:'var(--danger)',trend:'↑ 12% wk'},
+    {label:'Recurring (7d)',value:SN.recurring_7d,sub:'PRB candidates',color:'var(--warning)',trend:'34% of open'},
+    {label:'Unresolved >7d',value:SN.unresolved_7d_plus,sub:'SLA breach risk',color:'var(--accent)',trend:'⚠️ Aged'},
+    {label:'MTTR P1',value:SN.mttr_hours.p1+'h',sub:'Target: <4h',color:'var(--success)',trend:'Within SLA'}
+  ];
+  document.getElementById('sn-kpis').innerHTML=kpis.map(k=>`
+    <div class="kpi-card">
+      <div class="kpi-accent" style="background:${k.color}"></div>
+      <div class="kpi-label" style="margin-top:4px">${k.label}</div>
+      <div class="kpi-value" style="color:${k.color}">${k.value}</div>
+      <div class="kpi-sub"><span>${k.trend}</span> · ${k.sub}</div>
+    </div>`).join('');
+
+  // Category bars
+  const maxCat=Math.max(...SN.top_categories.map(c=>c.count));
+  document.getElementById('sn-cat-bars').innerHTML=SN.top_categories.map(c=>{
+    const trendIcon=c.trend==='up'?'↑':c.trend==='down'?'↓':'→';
+    const trendColor=c.trend==='up'?'var(--danger)':c.trend==='down'?'var(--success)':'var(--g400)';
+    return `<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px">
+        <span style="color:var(--g600)">${c.category}</span>
+        <span><strong style="color:var(--g800)">${c.count}</strong> <span style="color:${trendColor};font-weight:700">${trendIcon}</span></span>
+      </div>
+      <div style="background:var(--g100);border-radius:4px;height:8px;overflow:hidden">
+        <div style="height:100%;width:${(c.count/maxCat)*100}%;background:var(--info);border-radius:4px;transition:width .6s"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // PRB candidates
+  document.getElementById('prb-candidates').innerHTML=SN.prb_candidates.map(p=>{
+    const trendIcon=p.trend==='up'?'↑':p.trend==='stable'?'→':'↓';
+    const trendColor=p.trend==='up'?'var(--danger)':p.trend==='stable'?'var(--g400)':'var(--success)';
+    const prioColor=p.recommended_prio==='P1'?'var(--danger)':p.recommended_prio==='P2'?'var(--warning)':'var(--info)';
+    const prioBg=p.recommended_prio==='P1'?'var(--danger-bg)':p.recommended_prio==='P2'?'var(--warning-bg)':'var(--info-bg)';
+    return `<div style="padding:12px;background:var(--g50);border-radius:8px;margin-bottom:8px;border-left:3px solid ${prioColor}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span class="badge" style="background:${prioBg};color:${prioColor}">${p.recommended_prio}</span>
+        <span style="font-size:12.5px;font-weight:700;color:var(--g800)">${p.pattern}</span>
+        <span style="margin-left:auto;color:${trendColor};font-weight:700">${trendIcon}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--g600)"><strong>${p.count}</strong> incidents · <strong>${p.users.toLocaleString()}</strong> users · ${p.pattern_age_days}d old pattern</div>
+    </div>`;
+  }).join('');
+
+  // SLA breach list
+  document.getElementById('sla-breach-list').innerHTML=SN.sla_breach.map(b=>{
+    const prioColor=b.prio==='P1'?'var(--danger)':b.prio==='P2'?'var(--warning)':'var(--info)';
+    const prioBg=b.prio==='P1'?'var(--danger-bg)':b.prio==='P2'?'var(--warning-bg)':'var(--info-bg)';
+    const breachText=b.breach_in_h<0?`<span style="color:var(--danger);font-weight:700">${Math.abs(b.breach_in_h)}h overdue</span>`:`<span style="color:var(--warning)">${b.breach_in_h}h to breach</span>`;
+    return `<div style="padding:10px 12px;background:var(--g50);border-radius:8px;margin-bottom:6px">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+        <span class="badge" style="background:${prioBg};color:${prioColor}">${b.prio}</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10.5px;color:var(--g400)">${b.id}</span>
+        <span style="margin-left:auto;font-size:11px">${breachText}</span>
+      </div>
+      <div style="font-size:12px;color:var(--g800);line-height:1.4">${b.title}</div>
+      <div style="font-size:11px;color:var(--g400);margin-top:2px">Open for ${b.age_days} days</div>
+    </div>`;
+  }).join('');
+
+  // Observations
+  document.getElementById('sn-observations').innerHTML=[
+    {tag:'🎯 Pattern',text:'<strong>VPN Issues</strong> category jumped from #5 to #3 in 14 days — strong indicator of a systemic issue beyond individual incident resolution. <strong>Recommend immediate PRB</strong>.'},
+    {tag:'⚖️ MTTR',text:'P3 MTTR is <strong>42 hours</strong>, well above industry benchmark of 24h. Aged P3 incidents are consuming L1/L2 bandwidth that should focus on prevention.'},
+    {tag:'📊 Volume',text:'Open incident volume grew <strong>12% week-over-week</strong>, but P1 count stable at 7. Growth concentrated in P3/P4 — symptomatic of unresolved root causes.'},
+    {tag:'🔄 Recurring',text:'<strong>438 recurring incidents (34%)</strong> means about 1 in 3 tickets is a known issue resurfacing. Each PRB raised has potential to close 50-300 future incidents.'}
+  ].map(o=>`<div style="padding:10px 12px;background:var(--g50);border-radius:8px;margin-bottom:6px;font-size:12.5px;color:var(--g700);line-height:1.55"><strong style="color:var(--info)">${o.tag}:</strong> ${o.text}</div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  NEXTHINK INSIGHTS TAB
+// ══════════════════════════════════════════════
+function renderNXInsights(){
+  const kpis=[
+    {label:'Devices Monitored',value:NX.devices_monitored.toLocaleString(),sub:'Live Nexthink',color:'var(--blue)',trend:'Healthy connection'},
+    {label:'App Crashes (7d)',value:NX.application_crashes_7d.toLocaleString(),sub:'Across all apps',color:'var(--warning)',trend:'↑ 8% wk'},
+    {label:'Slow Login Events',value:NX.slow_logins_count.toLocaleString(),sub:'8-min avg delay',color:'var(--accent)',trend:'Productivity drag'},
+    {label:'Critical CVEs',value:NX.os_health.critical_cve,sub:`${NX.os_health.unpatched}% unpatched`,color:'var(--danger)',trend:'⚠️ Security risk'}
+  ];
+  document.getElementById('nx-kpis').innerHTML=kpis.map(k=>`
+    <div class="kpi-card">
+      <div class="kpi-accent" style="background:${k.color}"></div>
+      <div class="kpi-label" style="margin-top:4px">${k.label}</div>
+      <div class="kpi-value" style="color:${k.color}">${k.value}</div>
+      <div class="kpi-sub"><span>${k.trend}</span> · ${k.sub}</div>
+    </div>`).join('');
+
+  // App crash bars
+  const maxApp=Math.max(...NX.top_errors.map(a=>a.crashes));
+  document.getElementById('nx-app-bars').innerHTML=NX.top_errors.map(a=>`
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px">
+        <span style="color:var(--g800);font-weight:600">${a.app}</span>
+        <span style="color:var(--g600)"><strong style="color:var(--g800)">${a.crashes}</strong> crashes · <strong style="color:var(--g800)">${a.affected_users.toLocaleString()}</strong> users</span>
+      </div>
+      <div style="background:var(--g100);border-radius:4px;height:8px;overflow:hidden">
+        <div style="height:100%;width:${(a.crashes/maxApp)*100}%;background:var(--warning);border-radius:4px;transition:width .6s"></div>
+      </div>
+    </div>`).join('');
+
+  // Performance alerts
+  document.getElementById('nx-perf-alerts').innerHTML=NX.performance_alerts.map(p=>{
+    const colors={'High CPU':{c:'var(--danger)',bg:'var(--danger-bg)'},'Memory Pressure':{c:'var(--warning)',bg:'var(--warning-bg)'},'Disk I/O Bottleneck':{c:'var(--info)',bg:'var(--info-bg)'}};
+    const col=colors[p.type]||{c:'var(--g600)',bg:'var(--g100)'};
+    return `<div style="padding:12px 14px;background:var(--g50);border-radius:8px;margin-bottom:8px;border-left:3px solid ${col.c}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+        <span style="font-size:12.5px;font-weight:700;color:var(--g800)">${p.type}</span>
+        <span class="badge" style="background:${col.bg};color:${col.c}">${p.threshold}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--g600)"><strong style="color:var(--g800);font-size:18px;font-variant-numeric:tabular-nums">${p.count.toLocaleString()}</strong> devices affected</div>
+    </div>`;
+  }).join('');
+
+  // Tool health
+  const tools=[
+    {key:'remote_actions',label:'Remote Actions',icon:'⚡',color:'#0056A3'},
+    {key:'campaigns',label:'Campaigns',icon:'📣',color:'#B45309'},
+    {key:'workflows',label:'Workflows',icon:'🔄',color:'#0B8A4C'}
+  ];
+  document.getElementById('tool-health-grid').innerHTML=tools.map(t=>{
+    const d=NX.tool_health[t.key];
+    const ok=d.success_rate>=95;
+    return `<div class="tool-card" style="border-top:3px solid ${t.color}">
+      <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+        <div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--g400)">${t.icon} ${t.label}</div>
+          <div style="font-size:24px;font-weight:700;color:${t.color};margin-top:2px">${d.success_rate}%</div>
+          <div style="font-size:11px;color:var(--g400)">Success rate</div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge" style="background:${ok?'var(--success-bg)':'var(--danger-bg)'};color:${ok?'var(--success)':'var(--danger)'}">${ok?'Healthy':'Degraded'}</span>
+          <div style="font-size:11px;color:var(--danger);margin-top:6px;font-weight:600">${d.failed} failed</div>
+        </div>
+      </div>
+      <div class="tool-kpi">
+        <div class="tool-kpi-item"><div class="tool-kpi-val" style="color:${t.color}">${d.total}</div><div class="tool-kpi-lbl">Total</div></div>
+        <div class="tool-kpi-item"><div class="tool-kpi-val" style="color:var(--success)">${d.total-d.failed}</div><div class="tool-kpi-lbl">Success</div></div>
+        <div class="tool-kpi-item"><div class="tool-kpi-val" style="color:var(--danger)">${d.failed}</div><div class="tool-kpi-lbl">Failed</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('tool-trend-grid').innerHTML=tools.map(t=>{
+    const d=NX.tool_health[t.key];
+    const last=d.trend.slice(-1)[0],prev=d.trend.slice(-8,-1).reduce((a,b)=>a+b,0)/7;
+    const pct=(((last-prev)/prev)*100).toFixed(1);
+    const up=parseFloat(pct)>0;
+    return `<div class="card" style="padding:14px 16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <div style="font-size:12.5px;font-weight:700;color:var(--g800)">${t.icon} ${t.label} 30d</div>
+        <span style="font-size:11px;font-weight:700;color:${up?'var(--success)':'var(--danger)'}">${up?'↑':'↓'} ${Math.abs(pct)}%</span>
+      </div>
+      <div style="font-size:20px;font-weight:700;color:${t.color};margin-bottom:2px">${last}%</div>
+      <div style="font-size:10px;color:var(--g400);margin-bottom:8px">Target: ≥95%</div>
+      ${makeSparkline(d.trend,t.color,42)}
+    </div>`;
+  }).join('');
+
+  // OS Health
+  document.getElementById('os-health-content').innerHTML=`
+    <div class="grid3" style="gap:14px">
+      <div style="text-align:center;padding:14px;background:var(--success-bg);border-radius:10px">
+        <div style="font-size:30px;font-weight:700;color:var(--success);margin-bottom:2px">${NX.os_health.patched}%</div>
+        <div style="font-size:11.5px;color:var(--g600)">Patched (<strong>${Math.round(NX.devices_monitored*NX.os_health.patched/100).toLocaleString()}</strong> devices)</div>
+      </div>
+      <div style="text-align:center;padding:14px;background:var(--warning-bg);border-radius:10px">
+        <div style="font-size:30px;font-weight:700;color:var(--warning);margin-bottom:2px">${NX.os_health.unpatched}%</div>
+        <div style="font-size:11.5px;color:var(--g600)">Unpatched (<strong>${Math.round(NX.devices_monitored*NX.os_health.unpatched/100).toLocaleString()}</strong> devices)</div>
+      </div>
+      <div style="text-align:center;padding:14px;background:var(--danger-bg);border-radius:10px">
+        <div style="font-size:30px;font-weight:700;color:var(--danger);margin-bottom:2px">${NX.os_health.critical_cve}</div>
+        <div style="font-size:11.5px;color:var(--g600)">Critical CVEs<br/><strong>Active exposure</strong></div>
+      </div>
+    </div>`;
+
+  // Observations
+  document.getElementById('nx-observations').innerHTML=[
+    {tag:'💥 App Stability',text:'Teams crashes (<strong>831/7d</strong>) correlate strongly with memory pressure (<strong>1,201 devices ≥85% RAM</strong>) — single-issue PRB could resolve ~40% of weekly crashes.'},
+    {tag:'🔥 Performance',text:'<strong>1,842 devices at high CPU</strong> + <strong>643 disk I/O bottlenecks</strong> = compound performance issue. Likely 4,109+ users experiencing sustained slowness.'},
+    {tag:'🔐 Security',text:'<strong>32% unpatched</strong> with <strong>14 critical CVEs</strong> represents active security exposure on ~4,100 devices. Should be treated as <strong>P1 priority</strong>.'},
+    {tag:'⚙️ Tool Health',text:'Nexthink Remote Actions and Campaigns are degraded (<strong>18 and 7 failures</strong>). This limits the team\'s ability to proactively remediate issues at scale.'}
+  ].map(o=>`<div style="padding:10px 12px;background:var(--g50);border-radius:8px;margin-bottom:6px;font-size:12.5px;color:var(--g700);line-height:1.55"><strong style="color:var(--purple)">${o.tag}:</strong> ${o.text}</div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  PROBLEM FORECAST TAB
+// ══════════════════════════════════════════════
+function renderForecast(){
+  const horizon=parseInt(document.getElementById('forecast-horizon')?.value||14);
+
+  // Summary cards
+  const summary=[
+    {label:'Forecast Horizon',value:`${horizon} days`,sub:'Look-ahead period',color:'var(--blue)'},
+    {label:'High-Risk Predictions',value:'4',sub:'≥80% confidence',color:'var(--danger)'},
+    {label:'Medium-Risk',value:'5',sub:'50-79% confidence',color:'var(--warning)'},
+    {label:'Projected New Incidents',value:Math.round(SN.total_open*0.18*(horizon/7)).toLocaleString(),sub:`Based on ${horizon}d trend`,color:'var(--accent)'}
+  ];
+  document.getElementById('forecast-summary').innerHTML=summary.map(s=>`
+    <div class="kpi-card">
+      <div class="kpi-accent" style="background:${s.color}"></div>
+      <div class="kpi-label" style="margin-top:4px">${s.label}</div>
+      <div class="kpi-value" style="color:${s.color}">${s.value}</div>
+      <div class="kpi-sub">${s.sub}</div>
+    </div>`).join('');
+
+  // High-confidence predictions
+  const predictions=[
+    {risk:'high',title:'VPN AnyConnect mass outage likely',horizon_match:[7,14,30],confidence:88,impact:'4,500+ users',details:'Crash rate growing 23% week-over-week. Combined with VPN concentrator certificate expiry in 18 days, high probability of full-day outage within 7-14 days.',category:'Network'},
+    {risk:'high',title:'Teams crash epidemic to worsen',horizon_match:[7,14,30],confidence:85,impact:'2,500+ users',details:'Memory pressure rising 1.5%/week. Without RAM upgrade or Teams patch deployment, expected to hit 1,000+ crashes/week (currently 831).',category:'Application'},
+    {risk:'high',title:'P1 escalation from unpatched CVEs',horizon_match:[14,30],confidence:82,impact:'4,109 devices',details:'14 critical CVEs on 32% unpatched estate. Mean time to exploitation for known CVEs is 22 days from publication. Multiple CVEs are 30+ days old.',category:'Security'},
+    {risk:'high',title:'SLA breach cascade on aged tickets',horizon_match:[7,14,30],confidence:91,impact:'156+ incidents',details:'156 incidents already past 7-day mark. P2 MTTR is 8.7h vs target 4h. Without intervention, 30-50 will breach P2 SLA within 14 days.',category:'Process'},
+    {risk:'medium',title:'SAP ERP timeout expansion',horizon_match:[14,30],confidence:74,impact:'1,200+ users',details:'Currently affects 980 users. Memory pressure spreading — could expand to FY-end users (peak load) causing P1 escalation.',category:'Application'},
+    {risk:'medium',title:'Nexthink Remote Action service failure',horizon_match:[7,14,30],confidence:68,impact:'Auto-remediation capability',details:'RA failure rate at 7.5% trending up. If reaches 15%, automated remediation becomes unreliable, increasing manual ticket volume.',category:'Tool Health'},
+    {risk:'medium',title:'Disk I/O bottleneck → device crashes',horizon_match:[14,30],confidence:62,impact:'643+ devices',details:'Disk I/O ≥90% on 643 devices. Sustained levels typically lead to file system errors and boot failures within 30 days.',category:'Hardware'},
+    {risk:'medium',title:'Outlook OST corruption spread',horizon_match:[14,30],confidence:58,impact:'3,500+ users',details:'OST corruption pattern observed. Without OS patch deployment, may spread to additional 400+ users by end of forecast window.',category:'Application'}
+  ].filter(p=>p.horizon_match.includes(horizon));
+
+  document.getElementById('forecast-predictions').innerHTML=predictions.map(p=>{
+    const cls=p.risk==='high'?'high-risk':p.risk==='medium'?'medium-risk':'low-risk';
+    const badgeCol=p.risk==='high'?{c:'var(--danger)',bg:'var(--danger-bg)'}:p.risk==='medium'?{c:'var(--warning)',bg:'var(--warning-bg)'}:{c:'var(--success)',bg:'var(--success-bg)'};
+    const confColor=p.confidence>=80?'var(--danger)':p.confidence>=60?'var(--warning)':'var(--success)';
+    return `<div class="forecast-card ${cls}">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+            <span class="risk-badge" style="background:${badgeCol.bg};color:${badgeCol.c}">${p.risk} risk</span>
+            <span class="badge" style="background:var(--g100);color:var(--g600)">${p.category}</span>
+          </div>
+          <div style="font-size:14px;font-weight:700;color:var(--g800);line-height:1.35;margin-bottom:4px">${p.title}</div>
+          <div style="font-size:11.5px;color:var(--g600)">Impact: <strong style="color:var(--g800)">${p.impact}</strong></div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:24px;font-weight:700;color:${confColor};line-height:1">${p.confidence}%</div>
+          <div style="font-size:10px;color:var(--g400);text-transform:uppercase;letter-spacing:.4px">Confidence</div>
+        </div>
+      </div>
+      <div style="font-size:12.5px;color:var(--g600);line-height:1.55;margin-bottom:10px">${p.details}</div>
+      <div class="confidence-bar"><div class="confidence-fill" style="width:${p.confidence}%;background:${confColor}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Forecast chart — historical + projected
+  const hist=SN.historical_volume;
+  const lastVal=hist[hist.length-1];
+  const avgDelta=(hist.slice(-7).reduce((a,b)=>a+b,0)/7 - hist.slice(-14,-7).reduce((a,b)=>a+b,0)/7)/7;
+  const projected=[];
+  for(let i=1;i<=horizon;i++) projected.push(Math.round(lastVal+avgDelta*i*1.1));
+  document.getElementById('forecast-chart').innerHTML=makeForecastChart(hist,projected);
+
+  // Risk factors
+  const risks=[
+    {factor:'Rising crash velocity',weight:'High',detail:'App crashes up 8% week-over-week; trend acceleration suggests systemic root cause not yet addressed',color:'var(--danger)'},
+    {factor:'Unpatched device estate',weight:'High',detail:'32% unpatched (4,109 devices) — CVE exposure compounds daily until remediated',color:'var(--danger)'},
+    {factor:'Memory pressure expansion',weight:'High',detail:'1,201 devices currently affected; pattern spreading to additional 50-80 devices per week',color:'var(--warning)'},
+    {factor:'Aged incident backlog',weight:'Medium',detail:'156 incidents >7 days old creating SLA cascade risk and team capacity drain',color:'var(--warning)'},
+    {factor:'Nexthink tool degradation',weight:'Medium',detail:'Remote Actions/Campaigns failing limits proactive remediation ability',color:'var(--accent)'},
+    {factor:'Seasonal load patterns',weight:'Low',detail:'Quarter-end approaching — historical 15% increase in finance/ERP usage stress',color:'var(--g600)'}
+  ];
+  document.getElementById('risk-factors').innerHTML=risks.map(r=>`
+    <div style="display:flex;gap:12px;padding:10px 12px;background:var(--g50);border-radius:8px;margin-bottom:6px;border-left:3px solid ${r.color}">
+      <div style="font-size:11px;font-weight:700;color:${r.color};text-transform:uppercase;letter-spacing:.4px;min-width:60px;padding-top:1px">${r.weight}</div>
+      <div style="flex:1">
+        <div style="font-size:12.5px;font-weight:700;color:var(--g800);margin-bottom:2px">${r.factor}</div>
+        <div style="font-size:11.5px;color:var(--g600);line-height:1.45">${r.detail}</div>
+      </div>
+    </div>`).join('');
+
+  // Preventive actions
+  document.getElementById('preventive-actions').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div><strong style="color:var(--blue)">1. Within 7 days —</strong> Deploy AnyConnect rollback (v4.10.06090) to 100-device pilot; renew VPN concentrator cert; raise PRB for VPN instability.</div>
+      <div><strong style="color:var(--blue)">2. Within 14 days —</strong> Force-push Teams memory leak patch via Intune to all devices ≥85% RAM utilization; raise dedicated PRB for Teams epidemic.</div>
+      <div><strong style="color:var(--blue)">3. Within 14 days —</strong> Emergency patch cycle for 14 critical CVEs across 4,109 unpatched devices; prioritise external-facing systems.</div>
+      <div><strong style="color:var(--blue)">4. Within 30 days —</strong> RAM upgrade program for the ~800 devices with &lt;16GB RAM identified via Nexthink; resolve 5+ recurring incident patterns via PRBs.</div>
+      <div><strong style="color:var(--blue)">5. Ongoing —</strong> Fix Nexthink Remote Action executor service to restore automated remediation; review SMTP relay config for Campaign delivery.</div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  NEXTHINK ALERTS (chat sidebar)
+// ══════════════════════════════════════════════
+function renderNXAlerts(){
+  document.getElementById('nx-alerts-list').innerHTML=NX_ALERTS.map(a=>{
+    const sevColors={critical:{c:'var(--danger)',bg:'var(--danger-bg)'},high:{c:'var(--warning)',bg:'var(--warning-bg)'},medium:{c:'var(--info)',bg:'var(--info-bg)'}};
+    const sc=sevColors[a.severity];
+    return `<div class="alert-card ${a.severity}" onclick="sendMessage(${JSON.stringify(a.query).replace(/"/g,'&quot;')})">
+      <div class="alert-hdr">
+        <span class="alert-icon">${a.icon}</span>
+        <span class="alert-title">${a.title}</span>
+        <span class="alert-sev" style="background:${sc.bg};color:${sc.c}">${a.severity}</span>
+      </div>
+      <div class="alert-quant">${a.quant}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  CHART HELPERS
+// ══════════════════════════════════════════════
+function makeSparkline(data,color,height=52){
+  const w=280,h=height,pad=4;
+  const min=Math.min(...data),max=Math.max(...data);
+  const range=max-min||1;
+  const pts=data.map((v,i)=>{
+    const x=pad+(i/(data.length-1))*(w-pad*2);
+    const y=h-pad-((v-min)/range)*(h-pad*2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  const lx=pts.split(' ').slice(-1)[0].split(',')[0];
+  const ly=pts.split(' ').slice(-1)[0].split(',')[1];
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:${h}px">
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${lx}" cy="${ly}" r="3.5" fill="${color}"/>
+  </svg>`;
+}
+
+function makeForecastChart(historical,projected){
+  const all=[...historical,...projected];
+  const w=900,h=220,pad=30;
+  const min=Math.min(...all)*0.95,max=Math.max(...all)*1.05;
+  const range=max-min;
+  const totalPts=all.length;
+  // Historical points
+  const histPts=historical.map((v,i)=>{
+    const x=pad+(i/(totalPts-1))*(w-pad*2);
+    const y=h-pad-((v-min)/range)*(h-pad*2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  // Projected points (start from last historical)
+  const projPts=[
+    historical.length-1,
+    ...projected.map((_,i)=>historical.length+i)
+  ].map((idx,i)=>{
+    const v=idx===historical.length-1?historical[historical.length-1]:projected[idx-historical.length];
+    const x=pad+(idx/(totalPts-1))*(w-pad*2);
+    const y=h-pad-((v-min)/range)*(h-pad*2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  // Divider line between historical and projected
+  const divX=pad+(historical.length/(totalPts-1))*(w-pad*2);
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:${h}px">
+    <line x1="${divX}" y1="${pad}" x2="${divX}" y2="${h-pad}" stroke="#C5CBDE" stroke-width="1" stroke-dasharray="2,3"/>
+    <text x="${divX-5}" y="${pad-5}" text-anchor="end" font-size="10" fill="#8892B0">Today</text>
+    <text x="${divX+5}" y="${pad-5}" font-size="10" fill="#8892B0">Forecast</text>
+    <polyline points="${histPts}" fill="none" stroke="#0033A0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="${projPts}" fill="none" stroke="#C0392B" stroke-width="2.5" stroke-dasharray="5,4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="${pad}" y="${h-8}" font-size="10" fill="#8892B0">30 days ago</text>
+    <text x="${w-pad}" y="${h-8}" text-anchor="end" font-size="10" fill="#8892B0">+${projected.length} days</text>
+    <g transform="translate(${pad+10},${pad+4})">
+      <rect x="0" y="0" width="14" height="2" fill="#0033A0"/>
+      <text x="20" y="4" font-size="10" fill="#4A5578">Historical</text>
+      <rect x="80" y="0" width="14" height="2" fill="#C0392B" stroke-dasharray="2,2"/>
+      <text x="100" y="4" font-size="10" fill="#4A5578">Projected</text>
+    </g>
+  </svg>`;
+}
+
+// ══════════════════════════════════════════════
+//  TOP ISSUES TABLE (Summary tab)
+// ══════════════════════════════════════════════
+const CAT_STYLES={
+  'Network':{color:'var(--info)',bg:'var(--info-bg)'},
+  'Application':{color:'var(--warning)',bg:'var(--warning-bg)'},
+  'Operating System':{color:'var(--danger)',bg:'var(--danger-bg)'},
+  'Security':{color:'var(--danger)',bg:'var(--danger-bg)'},
+  'Nexthink Tool':{color:'var(--purple)',bg:'var(--purple-bg)'},
+  'Performance':{color:'var(--success)',bg:'var(--success-bg)'}
+};
+const PRIO_STYLES={P1:{color:'var(--danger)',bg:'var(--danger-bg)'},P2:{color:'var(--warning)',bg:'var(--warning-bg)'},P3:{color:'var(--info)',bg:'var(--info-bg)'}};
+
+function renderIssuesTable(){
+  document.getElementById('issues-body').innerHTML=TOP_ISSUES.map((issue,idx)=>{
+    const cs=CAT_STYLES[issue.category]||{color:'var(--g600)',bg:'var(--g100)'};
+    const ps=PRIO_STYLES[issue.priority]||{color:'var(--g600)',bg:'var(--g100)'};
+    const icon={Application:'💻',Network:'🌐','Operating System':'🖥️',Security:'🔒','Nexthink Tool':'⚙️',Performance:'⚡'}[issue.category]||'📋';
+    return `<tr>
+      <td style="padding-left:18px;color:var(--g400);font-size:12px">${idx+1}</td>
+      <td><span style="font-weight:600;color:var(--g800)">${icon} ${issue.type}</span></td>
+      <td><span class="badge" style="background:${cs.bg};color:${cs.color}">${issue.category}</span></td>
+      <td class="quant">${issue.affected>0?issue.affected.toLocaleString():'—'}</td>
+      <td class="quant">${issue.incidents.toLocaleString()}</td>
+      <td class="quant" style="color:var(--g600)">${issue.quant}</td>
+      <td class="summary">${issue.summary}</td>
+      <td><span class="badge" style="background:${ps.bg};color:${ps.color}">${issue.priority}</span></td>
+      <td class="radio-cell"><input type="checkbox" class="radio-kanban" id="rb-${issue.id}" value="${issue.id}" onchange="toggleIssueSelect('${issue.id}',this.checked)"/></td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleIssueSelect(id,checked){
+  if(checked) selectedIssues.add(id); else selectedIssues.delete(id);
+  const n=selectedIssues.size;
+  document.getElementById('selected-count').textContent=n>0?`${n} selected`:'';
+  document.getElementById('create-kanban-btn').style.display=n>0?'inline-block':'none';
+}
+
+function createKanbanFromSelected(){
+  if(selectedIssues.size===0) return;
+  const issues=TOP_ISSUES.filter(i=>selectedIssues.has(i.id));
+  if(issues.length===1){
+    const iss=issues[0];
+    openKanbanModal({title:`${iss.type}: ${iss.category}`,impact:iss.quant,summary:iss.summary,category:iss.category==='Operating System'?'Operating System':iss.category});
+  } else {
+    issues.forEach(iss=>{
+      const cs=CAT_STYLES[iss.category]||{color:'var(--g600)',bg:'var(--g100)'};
+      const colorMap={'var(--info)':'#0056A3','var(--warning)':'#B45309','var(--danger)':'#C0392B','var(--success)':'#0B8A4C','var(--purple)':'#6D28D9'};
+      const bgMap={'var(--info-bg)':'#E0EEF9','var(--warning-bg)':'#FEF3CD','var(--danger-bg)':'#FDECEA','var(--success-bg)':'#E6F5ED','var(--purple-bg)':'#EDE9FE'};
+      kanbanData.identified.push({id:'k'+Date.now()+Math.random(),title:`${iss.type}: ${iss.summary.slice(0,60)}…`,impact:iss.quant,cat:iss.category,catColor:colorMap[cs.color]||'#4A5578',catBg:bgMap[cs.bg]||'#E8EBF3',date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}),summary:iss.summary,snTicket:null});
+    });
+    selectedIssues.clear();
+    document.querySelectorAll('.radio-kanban').forEach(r=>r.checked=false);
+    document.getElementById('selected-count').textContent='';
+    document.getElementById('create-kanban-btn').style.display='none';
+    renderKanban();updateKanbanStats();
+    showToast(`✅ ${issues.length} Kanban cards created`,'success');
+    switchTab('kanban');
+  }
+}
+
+// ══════════════════════════════════════════════
+//  KANBAN
+// ══════════════════════════════════════════════
+const KCOLS=[
+  {key:'identified',label:'Identified',color:'#0056A3'},
+  {key:'inDiscussion',label:'In Discussion',color:'#B45309'},
+  {key:'problemRaised',label:'Problem Raised',color:'#00AEEF'},
+  {key:'resolved',label:'Resolved',color:'#0B8A4C'}
+];
+
+function renderKanban(){
+  document.getElementById('kboard').innerHTML=KCOLS.map(col=>`
+    <div>
+      <div class="kcol-hdr">
+        <div class="kcol-dot" style="background:${col.color}"></div>
+        <span class="kcol-title">${col.label}</span>
+        <span class="kcol-cnt">${kanbanData[col.key].length}</span>
+      </div>
+      <div id="kcol-${col.key}">${kanbanData[col.key].map(card=>renderKCard(card,col.color)).join('')}</div>
+      <button class="add-card-btn" onclick="openAddCardModal('${col.key}')">+ Add ticket</button>
+    </div>`).join('');
+}
+
+function renderKCard(card,colColor){
+  const stages=['identified','inDiscussion','problemRaised','resolved'];
+  const curIdx=stages.findIndex(s=>kanbanData[s].find(c=>c.id===card.id));
+  const canAdvance=curIdx<3;
+  const snBadge=card.snTicket?`<span class="badge" style="background:#E0EEF9;color:#0056A3;font-family:'DM Mono',monospace;font-size:10px">${card.snTicket}</span>`:'';
+  return `<div class="kcard" style="border-left:3px solid ${colColor}">
+    <div class="kcard-meta">
+      <span class="badge" style="background:${card.catBg};color:${card.catColor}">${card.cat}</span>
+      ${snBadge}
+      <span class="kcard-date">${card.date}</span>
+    </div>
+    <div class="kcard-title">${escHtml(card.title)}</div>
+    <div class="kcard-impact">${escHtml(card.impact)}</div>
+    <div class="kcard-actions">
+      <button class="kbtn kbtn-sn" onclick="openSNModal('${card.id}')">⚙️ Raise PRB</button>
+      ${canAdvance?`<button class="kbtn kbtn-move" onclick="advanceCard('${card.id}')">→ Advance</button>`:''}
+    </div>
+  </div>`;
+}
+
+function advanceCard(id){
+  const stages=['identified','inDiscussion','problemRaised','resolved'];
+  for(let s=0;s<stages.length-1;s++){
+    const idx=kanbanData[stages[s]].findIndex(c=>c.id===id);
+    if(idx!==-1){
+      const card=kanbanData[stages[s]].splice(idx,1)[0];
+      kanbanData[stages[s+1]].push(card);
+      renderKanban();updateKanbanStats();
+      showToast(`Card moved to ${KCOLS[s+1].label}`,'info');
+      return;
+    }
+  }
+}
+
+function openAddCardModal(col){
+  document.getElementById('mk-title').value='';
+  document.getElementById('mk-impact').value='';
+  document.getElementById('mk-summary').value='';
+  document.getElementById('mk-stage').value=col||'identified';
+  openModal('modal-kanban');
+}
+
+function openKanbanModal(prefill={}){
+  document.getElementById('mk-title').value=prefill.title||'';
+  document.getElementById('mk-impact').value=prefill.impact||'';
+  document.getElementById('mk-summary').value=prefill.summary||'';
+  document.getElementById('mk-cat').value=prefill.category||'General';
+  document.getElementById('mk-stage').value='identified';
+  openModal('modal-kanban');
+}
+
+function submitKanbanCard(){
+  const title=document.getElementById('mk-title').value.trim();
+  if(!title){showToast('Title required','error');return;}
+  const catVal=document.getElementById('mk-cat').value;
+  const cs=CAT_STYLES[catVal]||{color:'var(--g600)',bg:'var(--g100)'};
+  const colorMap={'var(--info)':'#0056A3','var(--warning)':'#B45309','var(--danger)':'#C0392B','var(--success)':'#0B8A4C','var(--purple)':'#6D28D9','var(--g600)':'#4A5578'};
+  const bgMap={'var(--info-bg)':'#E0EEF9','var(--warning-bg)':'#FEF3CD','var(--danger-bg)':'#FDECEA','var(--success-bg)':'#E6F5ED','var(--purple-bg)':'#EDE9FE','var(--g100)':'#E8EBF3'};
+  const col=document.getElementById('mk-stage').value;
+  kanbanData[col].push({
+    id:'k'+Date.now(),title,
+    impact:document.getElementById('mk-impact').value||'Impact TBD',
+    cat:catVal,catColor:colorMap[cs.color],catBg:bgMap[cs.bg],
+    date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}),
+    summary:document.getElementById('mk-summary').value,snTicket:null
+  });
+  const pushPortal=document.getElementById('mk-push-portal').checked;
+  const portalUrl=document.getElementById('kanban-portal-url').value.trim();
+  if(pushPortal&&portalUrl){
+    const domain=(()=>{try{return new URL(portalUrl).hostname}catch{return portalUrl}})();
+    setTimeout(()=>showToast(`📤 Pushed to ${domain}`,'info'),800);
+  }
+  renderKanban();updateKanbanStats();closeModal('modal-kanban');
+  showToast('✅ Kanban card created','success');
+  selectedIssues.clear();
+  document.querySelectorAll('.radio-kanban').forEach(r=>r.checked=false);
+  document.getElementById('selected-count').textContent='';
+  document.getElementById('create-kanban-btn').style.display='none';
+}
+
+function testKanbanPortal(){
+  const url=document.getElementById('kanban-portal-url').value.trim();
+  const status=document.getElementById('portal-status');
+  if(!url){status.textContent='⚠️ Enter URL first';status.style.color='var(--warning)';return;}
+  status.textContent='Testing…';status.style.color='var(--g400)';
+  setTimeout(()=>{status.textContent='✅ Connection verified (simulated)';status.style.color='var(--success)';},1200);
+}
+
+// ══════════════════════════════════════════════
+//  SERVICENOW PRB MODAL
+// ══════════════════════════════════════════════
+function openSNModal(cardId){
+  pendingSNCard=cardId;
+  const card=Object.values(kanbanData).flat().find(c=>c.id===cardId);
+  if(card){
+    document.getElementById('sn-short-desc').value=card.title;
+    document.getElementById('sn-description').value=card.summary||'';
+    document.getElementById('sn-category').value=card.cat==='Network'?'Network':card.cat==='Application'?'Software':'Other';
+  }
+  openModal('modal-sn');
+}
+
+async function submitSNTicket(){
+  const desc=document.getElementById('sn-short-desc').value.trim();
+  if(!desc){showToast('Description required','error');return;}
+  const baseUrl=document.getElementById('sn-base-url').value.trim();
+  const token=document.getElementById('sn-api-token').value.trim();
+  if(baseUrl&&token){
+    try{
+      showToast('Submitting to ServiceNow…','info');
+      const payload={short_description:desc,priority:document.getElementById('sn-priority').value,assignment_group:{display_value:document.getElementById('sn-group').value},category:document.getElementById('sn-category').value.toLowerCase(),subcategory:document.getElementById('sn-subcategory').value,description:document.getElementById('sn-description').value,cmdb_ci:{display_value:document.getElementById('sn-ci').value},u_source:'PM Bot'};
+      const res=await fetch(`${baseUrl}/api/now/table/problem`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Basic ${token}`,'Accept':'application/json'},body:JSON.stringify(payload)});
+      if(res.ok){const data=await res.json();const num=data.result?.number||simulatePRB();applyTicket(num);closeModal('modal-sn');showToast(`✅ PRB created: ${num}`,'success');}
+      else throw new Error(`HTTP ${res.status}`);
+    }catch(e){showToast(`⚠️ ${e.message} — simulating`,'error');const num=simulatePRB();applyTicket(num);closeModal('modal-sn');showToast(`✅ PRB created (sim): ${num}`,'success');}
+  } else {
+    const num=simulatePRB();applyTicket(num);closeModal('modal-sn');showToast(`✅ PRB created (sim): ${num}`,'success');
+  }
+}
+function simulatePRB(){return 'PRB'+Math.floor(Math.random()*99999).toString().padStart(7,'0');}
+function applyTicket(num){
+  if(!pendingSNCard) return;
+  for(const col of Object.values(kanbanData)){
+    const card=col.find(c=>c.id===pendingSNCard);
+    if(card){card.snTicket=num;break;}
+  }
+  renderKanban();
+}
+
+// ══════════════════════════════════════════════
+//  CHAT
+// ══════════════════════════════════════════════
+function classifyQuery(q){
+  const t=q.toLowerCase();
+  if(/vpn|network|connectivity/.test(t)) return {label:'Network',color:'#0056A3',bg:'#E0EEF9'};
+  if(/app|crash|teams|sap|software/.test(t)) return {label:'Application',color:'#B45309',bg:'#FEF3CD'};
+  if(/security|patch|cve|vulnerab/.test(t)) return {label:'Security',color:'#C0392B',bg:'#FDECEA'};
+  if(/login|logon|cpu|memory|perf|slow/.test(t)) return {label:'Performance',color:'#0B8A4C',bg:'#E6F5ED'};
+  if(/nexthink|remote|campaign|workflow/.test(t)) return {label:'Nexthink',color:'#6D28D9',bg:'#EDE9FE'};
+  if(/forecast|predict|future|likely/.test(t)) return {label:'Forecast',color:'#0F766E',bg:'#CCFBF1'};
+  return {label:'General',color:'#4A5578',bg:'#E8EBF3'};
+}
+
+function buildSysPrompt(){
+  return `You are PM Bot — an AI assistant for Proactive Problem Management built by Cognizant's Digital Operations practice.
+
+=== NEXTHINK (7 days) ===
+Devices: ${NX.devices_monitored.toLocaleString()} | CPU avg: ${NX.avg_cpu_7d}% | Memory avg: ${NX.avg_memory_7d}%
+Crashes: ${NX.application_crashes_7d.toLocaleString()} | Slow logins: ${NX.slow_logins_count.toLocaleString()}
+Top crashes: ${NX.top_errors.map(e=>`${e.app}:${e.crashes}(${e.affected_users} users)`).join(', ')}
+Perf alerts: ${NX.performance_alerts.map(a=>`${a.type}:${a.count}`).join(', ')}
+OS: ${NX.os_health.patched}% patched, ${NX.os_health.unpatched}% unpatched, ${NX.os_health.critical_cve} CVEs
+Tools: RA ${NX.tool_health.remote_actions.success_rate}% (${NX.tool_health.remote_actions.failed} fail) | Camp ${NX.tool_health.campaigns.success_rate}% (${NX.tool_health.campaigns.failed} fail) | WF ${NX.tool_health.workflows.success_rate}% (${NX.tool_health.workflows.failed} fail)
+
+=== SERVICENOW ===
+Open: ${SN.total_open} | P1:${SN.p1} P2:${SN.p2} P3:${SN.p3} P4:${SN.p4}
+Recurring(7d): ${SN.recurring_7d} | Unresolved>7d: ${SN.unresolved_7d_plus}
+MTTR: P1=${SN.mttr_hours.p1}h P2=${SN.mttr_hours.p2}h
+
+Respond with: **Observation**, **Quantified Impact**, **Root Cause Hypothesis**, **Recommended Actions**, **ServiceNow Problem Ticket Suggestion**. Cite numbers. Specify team (Infra/App/Support/Security/Nexthink Admin).`;
+}
+
+const DEMO={
+  vpn:`**Observation**\nVPN Client (Cisco AnyConnect) has 298 crashes/7d affecting 4,200 users — widest user impact of any app. ServiceNow shows 198 VPN incidents trending up.\n\n**Quantified Impact**\n- 4,200 users × 25-min reconnection × 298 events = ~1,750 lost productivity hours\n- 198 active SN incidents consuming L1/L2 bandwidth\n- Estimated cost: ~£52,500\n\n**Root Cause Hypothesis**\n1. AnyConnect version incompatibility post KB5036893\n2. VPN concentrator certificate near expiry\n3. Split-tunneling DNS policy change\n\n**Recommended Actions**\n- **Infrastructure**: Roll back AnyConnect to v4.10.06090 via Intune\n- **Infrastructure**: Audit VPN concentrator cert expiry\n- **End-User Support**: Self-service reconnection guide\n\n**ServiceNow Problem Ticket Suggestion**\n✅ Raise PRB: VPN instability · P2 · Infra-Network`,
+  teams:`**Observation**\nMicrosoft Teams leads with 831 crashes/7d affecting 2,100 users — 3.5× SAP's crash rate. Memory pressure on 1,201 devices (≥85% RAM) directly correlates.\n\n**Quantified Impact**\n- 2,100 users × 15-min × 831 events = ~17,400 lost collaboration hours\n- Estimated weekly cost: ~£87,000\n\n**Root Cause Hypothesis**\nTeams v1.6 GPU rendering memory leak — worsens on <16GB RAM devices.\n\n**Recommended Actions**\n- **Application**: Force-update Teams to v1.6.00.33767 via Intune\n- **Infrastructure**: RAM upgrade for ~800 low-RAM devices\n- **Application**: Disable GPU hardware acceleration as interim\n\n**ServiceNow Problem Ticket Suggestion**\n✅ Raise PRB: Teams crash epidemic · P1 · Application-M365`,
+  nexthink:`**Observation**\nNexthink tool health degraded: Remote Actions 92.5% (18 failures), Campaigns 89.1% (7 failures). Workflows healthy at 96.9%.\n\n**Quantified Impact**\n- 18 failed RAs = 18 unremediated endpoints, ~£1,800 manual cost\n- 7 Campaign failures = lost user communications\n\n**Root Cause Hypothesis**\n- RA: executor timeout on high-CPU endpoints\n- Campaigns: SMTP relay misconfig on 3 collector nodes\n\n**Recommended Actions**\n- **Nexthink Admin**: Check executor logs, adjust timeouts\n- **Nexthink Admin**: Validate SMTP config\n- **Infrastructure**: Reduce CPU load on 1,842 high-CPU devices\n\n**ServiceNow Problem Ticket Suggestion**\n✅ Raise PRB: Nexthink tool health · P3 · Nexthink Platform`,
+  forecast:`**Observation**\nBased on 30-day trend analysis, several patterns indicate imminent problems within the next 14 days.\n\n**Quantified Impact (projected 14d)**\n- VPN outage probability: 88% confidence — 4,500+ users at risk\n- Teams crash escalation: 85% confidence — 2,500+ users\n- CVE exploitation: 82% confidence — 4,109 unpatched devices\n- SLA breach cascade: 91% confidence — 156+ aged incidents\n\n**Root Cause Hypothesis**\nCompounding factors: rising crash velocity (+8%/wk), unpatched estate (32%), memory pressure expansion, Nexthink tool degradation reducing auto-remediation capacity.\n\n**Recommended Actions**\n- **Within 7d**: VPN rollback + concentrator cert renewal\n- **Within 14d**: Teams patch deployment + emergency CVE patching\n- **Within 30d**: RAM upgrade program + 5+ PRBs for recurring patterns\n\n**ServiceNow Problem Ticket Suggestion**\n✅ Four PRBs needed: VPN (P2), Teams (P1), CVE patching (P1 Security), Recurring incident program (P2)`,
+  default:`**Observation**\nCross-system analysis: CPU 78.4%, memory 82.1%, 2,341 crashes/7d, 438 recurring incidents (34% of open), 32% unpatched with 14 CVEs.\n\n**Quantified Impact**\n- 438 recurring = 2.3× resolution time vs new incidents\n- 4,512 slow logins × 8-min = ~600 hrs/day lost\n- 156 incidents >7d → SLA breach risk\n\n**Root Cause Hypothesis**\nDevice estate stress + patch compliance gap creates compounding risk.\n\n**Recommended Actions**\n- **Infrastructure**: Emergency CVE patch cycle\n- **Infrastructure**: Target 643 disk I/O bottleneck devices\n- **Application**: Correlate 438 recurring against top-crashing apps\n\n**ServiceNow Problem Ticket Suggestion**\n✅ Three PRBs: Estate degradation, CVE exposure, Recurring elimination`
+};
+
+function getDemoReply(q){
+  const t=q.toLowerCase();
+  if(/vpn|network|cisco/.test(t)) return DEMO.vpn;
+  if(/teams|microsoft|crash|app/.test(t)) return DEMO.teams;
+  if(/nexthink|remote action|campaign|workflow|tool/.test(t)) return DEMO.nexthink;
+  if(/forecast|predict|future|likely|next/.test(t)) return DEMO.forecast;
+  return DEMO.default;
+}
+
+async function callClaude(msgs){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-iframes':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1400,system:buildSysPrompt(),messages:msgs})});
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||`HTTP ${res.status}`);}
+  return (await res.json()).content?.[0]?.text||'No response.';
+}
+
+async function sendMessage(override){
+  // Switch to chat tab if not already there
+  if(!document.getElementById('tab-chat').classList.contains('active')) switchTab('chat');
+  const inp=document.getElementById('chat-input'),btn=document.getElementById('send-btn');
+  const q=(override||inp.value).trim();
+  if(!q) return;
+  inp.value='';btn.disabled=true;btn.textContent='…';
+  const cat=classifyQuery(q);
+  appendUserMessage(q,cat);
+  messages.push({role:'user',content:q});
+  queryLog.unshift({query:q,category:cat,timestamp:new Date()});
+  exchangeCount++;
+  document.getElementById('exchange-count').textContent=`${exchangeCount} exchange${exchangeCount!==1?'s':''}`;
+  document.getElementById('session-count').textContent=queryLog.length;
+  document.getElementById('stat-queries').textContent=queryLog.length;
+  const tid=showTyping();
+  try{
+    let reply;
+    if(ANTHROPIC_API_KEY) reply=await callClaude(messages);
+    else{await new Promise(r=>setTimeout(r,1500+Math.random()*800));reply=getDemoReply(q);}
+    removeTyping(tid);appendBotMessage(reply,cat);
+    messages.push({role:'assistant',content:reply});
+  }catch(e){removeTyping(tid);appendBotMessage(`⚠️ **Error**: ${e.message}`,null);}
+  btn.disabled=false;btn.textContent='Analyze';inp.focus();
+}
+
+function appendUserMessage(text,cat){
+  const c=document.getElementById('chat-messages');
+  const badge=cat?`<span class="badge" style="background:${cat.bg};color:${cat.color}">${cat.label}</span>`:'';
+  c.insertAdjacentHTML('beforeend',`<div class="msg-row user"><div class="av user">U</div><div class="bw user">${badge}<div class="bubble user">${escHtml(text)}</div><span class="msg-time">${now()}</span></div></div>`);
+  scrollBottom();
+}
+function appendBotMessage(text,cat){
+  const c=document.getElementById('chat-messages');
+  const badge=cat?`<span class="badge" style="background:${cat.bg};color:${cat.color}">${cat.label}</span>`:'';
+  c.insertAdjacentHTML('beforeend',`<div class="msg-row bot"><div class="av bot">P</div><div class="bw">${badge}<div class="bubble bot">${formatBot(text)}</div><span class="msg-time">${now()}</span></div></div>`);
+  scrollBottom();
+}
+let tc=0;
+function showTyping(){const id='t'+(++tc);document.getElementById('chat-messages').insertAdjacentHTML('beforeend',`<div class="msg-row bot" id="${id}"><div class="av bot">P</div><div class="bw"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div></div>`);scrollBottom();return id;}
+function removeTyping(id){const e=document.getElementById(id);if(e)e.remove();}
+function scrollBottom(){const c=document.getElementById('chat-messages');c.scrollTop=c.scrollHeight;}
+function now(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function formatBot(text){
+  return text.split('\n').map(line=>{
+    if(line.startsWith('**')&&line.endsWith('**')) return `<div class="rsec">${escHtml(line.replace(/\*\*/g,''))}</div>`;
+    if(line.startsWith('- ')||line.startsWith('• ')) return `<div class="rbullet"><span class="rbdot">›</span><span>${escHtml(line.slice(2))}</span></div>`;
+    if(/^\d+\./.test(line)){const d=line.indexOf('.');return `<div class="rbullet"><span style="color:var(--blue);font-weight:700;min-width:18px">${escHtml(line.slice(0,d+1))}</span><span>${escHtml(line.slice(d+1).trim())}</span></div>`;}
+    if(line.trim()==='') return '<div style="height:5px"></div>';
+    return `<p style="margin:0 0 2px">${escHtml(line)}</p>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  ANALYTICS
+// ══════════════════════════════════════════════
+function updateAnalytics(){
+  const body=document.getElementById('log-body');
+  if(queryLog.length===0){body.innerHTML='<tr><td colspan="3" style="text-align:center;padding:28px;color:var(--g400)">No queries yet.</td></tr>';return;}
+  body.innerHTML=queryLog.map(e=>`<tr>
+    <td style="color:var(--g400);font-family:'DM Mono',monospace;font-size:11px;min-width:52px">${e.timestamp.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td>
+    <td><span class="badge" style="background:${e.category.bg};color:${e.category.color}">${e.category.label}</span></td>
+    <td style="color:var(--g800);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(e.query)}</td>
+  </tr>`).join('');
+  const catMap={};
+  queryLog.forEach(e=>{const k=e.category.label;if(!catMap[k]){catMap[k]={count:0,color:e.category.color};}catMap[k].count++;});
+  const cats=Object.entries(catMap).sort((a,b)=>b[1].count-a[1].count);
+  const maxC=cats[0]?.[1].count||1;
+  document.getElementById('cat-chart').innerHTML=cats.length===0?'<p style="font-size:12px;color:var(--g400)">No data.</p>':cats.map(([lbl,{count,color}])=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--g600)">${lbl}</span><span style="font-weight:700;color:var(--g800)">${count}</span></div><div style="background:var(--g100);border-radius:4px;height:6px;overflow:hidden"><div style="height:100%;width:${(count/maxC)*100}%;background:${color};border-radius:4px;transition:width .5s"></div></div></div>`).join('');
+  renderFunnel();updateKanbanStats();
+}
+
+function renderFunnel(){
+  const items=[
+    {label:'Identified',col:'identified',color:'#0056A3'},
+    {label:'In Discussion',col:'inDiscussion',color:'#B45309'},
+    {label:'Problem Raised',col:'problemRaised',color:'#00AEEF'},
+    {label:'Resolved',col:'resolved',color:'#0B8A4C'}
+  ];
+  document.getElementById('funnel-chart').innerHTML=items.map(i=>`<div class="flex-row" style="justify-content:space-between;margin-bottom:8px"><div class="flex-row" style="gap:6px"><div style="width:8px;height:8px;border-radius:50%;background:${i.color}"></div><span style="font-size:12px;color:var(--g600)">${i.label}</span></div><span style="font-size:13px;font-weight:700;color:var(--g800)">${kanbanData[i.col].length}</span></div>`).join('');
+}
+
+function updateKanbanStats(){
+  const total=Object.values(kanbanData).reduce((a,c)=>a+c.length,0);
+  document.getElementById('stat-tickets').textContent=total;
+  document.getElementById('stat-resolved').textContent=kanbanData.resolved.length;
+}
+
+// ══════════════════════════════════════════════
+//  INTEGRATIONS
+// ══════════════════════════════════════════════
+function renderIntegrations(){
+  const conns=[
+    {name:'Nexthink Infinity',icon:'🔍',statusColor:'var(--success)',statusBg:'var(--success-bg)',status:'Simulated',desc:'Device telemetry, app analytics, UX scoring, Remote Actions, Campaigns, Workflows.',api:'GET /api/v2/act/execute (NQL)',auth:'OAuth2 / API Key',env:'NEXTHINK_BASE_URL · NEXTHINK_API_KEY'},
+    {name:'ServiceNow',icon:'⚙️',statusColor:'var(--success)',statusBg:'var(--success-bg)',status:'Simulated',desc:'Incident data, CMDB, Problem Management module. Create PRB records via Table API.',api:'POST /api/now/table/problem',auth:'Basic Auth / OAuth2',env:'SERVICENOW_BASE_URL · SN_USER · SN_PASS'},
+    {name:'Claude API',icon:'🤖',statusColor:ANTHROPIC_API_KEY?'var(--success)':'var(--warning)',statusBg:ANTHROPIC_API_KEY?'var(--success-bg)':'var(--warning-bg)',status:ANTHROPIC_API_KEY?'Connected':'Key Needed',desc:'LLM for NLP query translation, data correlation, root cause analysis, recommendations.',api:'POST /v1/messages',auth:'x-api-key header',env:'ANTHROPIC_API_KEY · ANTHROPIC_MODEL'},
+    {name:'Jira (Kanban Portal)',icon:'🎯',statusColor:'var(--warning)',statusBg:'var(--warning-bg)',status:'Available',desc:'Create issues in Jira boards from Kanban cards. Configure in Kanban Board tab.',api:'POST /rest/api/3/issue',auth:'Basic Auth / PAT',env:'JIRA_BASE_URL · JIRA_API_TOKEN'},
+    {name:'Azure DevOps',icon:'🔷',statusColor:'var(--warning)',statusBg:'var(--warning-bg)',status:'Available',desc:'Create work items in Azure Boards. Supports Epics, Features, Stories, Bug types.',api:'POST /{org}/{project}/_apis/wit/workitems',auth:'Basic Auth / PAT',env:'ADO_ORG · ADO_PROJECT · ADO_TOKEN'},
+    {name:'Microsoft 365',icon:'📧',statusColor:'var(--g400)',statusBg:'var(--g100)',status:'Planned',desc:'Email alerts, Teams notifications, calendar integration for PM reviews.',api:'Microsoft Graph API v1.0',auth:'OAuth2 (MSAL / Azure AD)',env:'M365_CLIENT_ID · M365_TENANT_ID'}
+  ];
+  document.getElementById('int-grid').innerHTML=conns.map(c=>`
+    <div class="int-card" style="border-top:3px solid ${c.statusColor}">
+      <div class="flex-row" style="margin-bottom:10px">
+        <span style="font-size:22px">${c.icon}</span>
+        <div style="flex:1"><div style="font-weight:700;font-size:13.5px;color:var(--g800)">${c.name}</div>
+        <span class="badge" style="background:${c.statusBg};color:${c.statusColor};margin-top:2px">${c.status}</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--g600);line-height:1.5;margin-bottom:10px">${c.desc}</div>
+      <div class="int-code">
+        <div class="int-code-lbl">API Endpoint</div><div class="int-code-val">${c.api}</div>
+        <div class="int-code-lbl" style="margin-top:7px">Auth</div><div class="int-code-val">${c.auth}</div>
+        <div class="int-code-lbl" style="margin-top:7px">Env Vars</div><div class="int-code-val">${c.env}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════
+function openModal(id){document.getElementById(id).style.display='flex';document.body.style.overflow='hidden';}
+function closeModal(id){document.getElementById(id).style.display='none';document.body.style.overflow='';}
+function showToast(msg,type='info'){
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icon={success:'✅',error:'❌',info:'ℹ️'}[type]||'ℹ️';
+  t.innerHTML=`<span>${icon}</span><span>${escHtml(msg)}</span>`;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(8px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},3200);
+}
+</script>
+</body>
+</html>
